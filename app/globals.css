@@ -786,6 +786,10 @@
   .works--single {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* 작업 목록 쪽: 띠 아래 격자 위 여백(서비스 목록의 .services-cards와 같다) */
+  .work-list {
+    padding-top: clamp(40px, 6vw, 72px);
+  }
   .work-card .card-panel {
     background: #0d0d0d;
   }
