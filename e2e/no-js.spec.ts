@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { servicePaths } from './helpers/services'
 
 // 바닥에도 같은 이름의 링크가 있고, getByRole은 display:none인 요소를 건너뛴다 — 내비의 탭 묶음으로 범위를 좁혀야 의미가 있다.
 const tabs = (page: import('@playwright/test').Page) => page.locator('#site-nav-tabs')
@@ -31,7 +32,7 @@ test.describe('new screens without javascript', () => {
   test.use({ javaScriptEnabled: false })
 
   // 숨김은 카드 자신이 아니라 바깥 래퍼(.rise-in)·제목(.reveal)이 쥔다 — 조상까지 올라가며 실제로 보이는지 잰다.
-  for (const path of ['/', '/services/', '/services/web-app-fix/', '/work/', '/work/ondobeach/', '/about/', '/contact/']) {
+  for (const path of ['/', ...servicePaths(), '/work/', '/work/ondobeach/', '/about/', '/contact/']) {
     test(`${path}: nothing in main is hidden by the reveal styles`, async ({ page }) => {
       await page.goto(path)
       const hidden = await page.evaluate(() => {
