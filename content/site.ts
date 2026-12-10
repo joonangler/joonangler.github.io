@@ -62,13 +62,13 @@ export interface AboutRole {
 
 /**
  * 소개(설계 §9, 확정 문안). 띠의 한 문장은 머리 문장, 메타 설명은 intro의 첫 문장.
- * 「기록」은 두 판 — 공개 글이 한 편 이상이면 record, 없으면 recordUpcoming(lib/about.ts의 aboutRoles가 고른다).
+ * 「기록」과 「일을 맡습니다」는 두 판 — 공개 글이 한 편 이상이면 record, 없으면 recordUpcoming · 서비스가 하나 이상이면 take, 없으면 takeUpcoming(lib/about.ts의 aboutRoles가 고른다).
  */
 export const ABOUT_PAGE: {
   title: '소개'
   lead: string
   intro: string[]
-  roles: Record<'make' | 'take' | 'record' | 'recordUpcoming', AboutRole>
+  roles: Record<'make' | 'take' | 'takeUpcoming' | 'record' | 'recordUpcoming', AboutRole>
   ai: string
   stack: string[]
 } = {
@@ -85,11 +85,18 @@ export const ABOUT_PAGE: {
         text: '생각한 것을 서비스로 만들어 내놓고, 내놓은 뒤에도 직접 운영합니다. 지금 운영 중인 것은 수온 지도 서비스 온도비치입니다.',
       },
     },
-    // 서비스 내용이라 다른 작업에서 바뀔 수 있다
+    // 서비스가 있을 때의 판 — 서비스 내용이 정해지면 다시 맞는지 본다
     take: {
       lead: '일을 맡습니다.',
       body: {
         text: '홈페이지를 새로 만들고, 운영 중인 홈페이지의 수정 · 오류 해결 · 유지보수를 맡습니다.',
+      },
+    },
+    // 서비스가 0건일 때의 판. 허브 초안, 사용자 확인 전(확정되면 provisional을 뗀다).
+    takeUpcoming: {
+      lead: '일을 맡으려 합니다.',
+      body: {
+        text: '홈페이지를 새로 만드는 일과, 운영 중인 홈페이지의 수정 · 오류 해결 · 유지보수를 준비하고 있습니다.',
         provisional: true,
       },
     },
