@@ -36,7 +36,7 @@ export function PostHeader({ post }: PostHeaderProps) {
       )} */}
 
       {/* Title */}
-      <h1 className="text-4xl font-bold text-foreground sm:text-5xl">
+      <h1 className="text-4xl font-bold text-balance text-foreground sm:text-5xl">
         {post.title}
       </h1>
 

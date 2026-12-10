@@ -2,6 +2,13 @@ import Link from 'next/link'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { cn } from '@/lib/utils'
 
+/**
+ * 좁은 화면(lg 미만)에서 누르는 자리를 44px로 — 모양은 36px 그대로 두고 보이지 않는 덧면(::after)으로 넓힌다.
+ * 사이트 내비의 메뉴 단추와 같은 방법이다. 칸 사이 간격이 8px이라 이웃 덧면은 맞닿기만 하고 겹치지 않는다.
+ * 덧면은 padding box 기준이라 테두리 1px을 더해 5px씩 내민다.
+ */
+const HIT_44 = "max-lg:relative max-lg:after:absolute max-lg:after:-inset-[5px] max-lg:after:content-['']"
+
 interface PaginationProps {
   currentPage: number
   totalPages: number
@@ -71,7 +78,7 @@ export function Pagination({
       {currentPage > 1 ? (
         <Link
           href={getPageUrl(currentPage - 1)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-lift focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className={cn('inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-lift focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background', HIT_44)}
           aria-label="이전 페이지"
         >
           <ChevronLeft className="h-4 w-4" />
@@ -103,6 +110,7 @@ export function Pagination({
             href={getPageUrl(page)}
             className={cn(
               'inline-flex h-9 w-9 items-center justify-center rounded-full border font-medium transition-colors',
+              HIT_44,
               isCurrentPage
                 ? 'border-primary bg-primary text-primary-foreground focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
                 : 'border-border bg-card text-muted-foreground hover:bg-lift focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background'
@@ -119,7 +127,7 @@ export function Pagination({
       {currentPage < totalPages ? (
         <Link
           href={getPageUrl(currentPage + 1)}
-          className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-lift focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+          className={cn('inline-flex h-9 w-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors hover:bg-lift focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background', HIT_44)}
           aria-label="다음 페이지"
         >
           <ChevronRight className="h-4 w-4" />

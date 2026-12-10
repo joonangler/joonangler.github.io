@@ -56,7 +56,7 @@ function SearchFallback() {
   return (
     <div className="min-h-[60vh]">
       <div className="mb-8 text-center">
-        <h1 className="mb-4 text-4xl font-bold">검색</h1>
+        <h1 className="mb-4 text-4xl font-bold text-balance">검색</h1>
         <p className="hidden text-muted-foreground [.js_&]:block">로딩 중...</p>
         <div className="[.js_&]:hidden">
           <p className="text-muted-foreground">{SEARCH_PAGE.scriptHelp.text}</p>

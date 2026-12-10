@@ -41,7 +41,7 @@ export const mdxComponents: MDXComponents = {
     return (
       <h1
         id={id}
-        className="mt-8 mb-4 scroll-mt-[88px] text-4xl font-bold tracking-tight"
+        className="mt-8 mb-4 scroll-mt-[88px] text-4xl font-bold tracking-tight text-balance"
       >
         {children}
       </h1>

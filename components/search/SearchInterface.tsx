@@ -99,7 +99,7 @@ export function SearchInterface({ posts }: SearchInterfaceProps) {
     <div className="min-h-[60vh]">
       {/* Search Title */}
       <div className="mb-8 text-center">
-        <h1 className="mb-4 text-4xl font-bold">검색</h1>
+        <h1 className="mb-4 text-4xl font-bold text-balance">검색</h1>
         <p className="text-muted-foreground">
           제목, 설명, 태그, 시리즈에서 검색할 수 있습니다
         </p>

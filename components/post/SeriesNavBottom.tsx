@@ -31,14 +31,14 @@ export function SeriesNavBottom({ navigation }: SeriesNavProps) {
   const { previous, next, current, series } = navigation
 
   return (
-    <div className="mt-20 mb-8 rounded-lg border border-border bg-card">
+    <div className="mt-20 mb-8 rounded-2xl border border-border bg-card">
       {/* 이전/다음 네비게이션 */}
       <div className="grid grid-cols-2 divide-x divide-border">
         {/* 이전 포스트 */}
         {previous ? (
           <Link
             href={`/posts/${previous.slug}`}
-            className="group flex items-center gap-3 p-6 transition-colors hover:bg-lift"
+            className="group flex items-center gap-3 rounded-tl-box-inner p-6 transition-colors hover:bg-lift"
           >
             <ChevronLeft className="h-5 w-5 shrink-0 text-ink-3 transition-transform group-hover:-translate-x-1" />
             <div className="flex-1 text-left">
@@ -65,7 +65,7 @@ export function SeriesNavBottom({ navigation }: SeriesNavProps) {
         {next ? (
           <Link
             href={`/posts/${next.slug}`}
-            className="group flex items-center gap-3 p-6 transition-colors hover:bg-lift"
+            className="group flex items-center gap-3 rounded-tr-box-inner p-6 transition-colors hover:bg-lift"
           >
             <div className="flex-1 text-right">
               <p className="text-xs font-medium text-muted-foreground">
@@ -93,7 +93,11 @@ export function SeriesNavBottom({ navigation }: SeriesNavProps) {
       <div className="border-t border-border">
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex w-full items-center justify-between px-6 py-4 text-left transition-colors hover:bg-lift"
+          className={cn(
+            'flex w-full items-center justify-between px-6 py-4 text-left transition-colors hover:bg-lift',
+            // 접혀 있으면 이 줄이 상자 바닥 모서리에 닿는다
+            !isExpanded && 'rounded-b-box-inner'
+          )}
           aria-expanded={isExpanded}
           aria-controls="series-posts-list"
         >
@@ -113,7 +117,7 @@ export function SeriesNavBottom({ navigation }: SeriesNavProps) {
             id="series-posts-list"
             className="border-t border-border"
           >
-            <ul className="divide-y divide-border">
+            <ul className="divide-y divide-border [&>li:last-child>*]:rounded-b-box-inner">
               {series.posts.map((post) => {
                 const isCurrent = post.slug === current.slug
                 return (

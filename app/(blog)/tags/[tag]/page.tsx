@@ -55,7 +55,7 @@ export default async function TagPage({ params }: TagPageProps) {
     <Container className="py-12">
       <div className="mb-8">
         <div className="mb-4 flex items-center gap-3">
-          <h1 className="text-4xl font-bold text-foreground">태그:</h1>
+          <h1 className="text-4xl font-bold text-balance text-foreground">태그:</h1>
           <Badge variant="secondary" className="text-lg px-3 py-1">
             #{decodedTag}
           </Badge>

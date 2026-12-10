@@ -28,7 +28,7 @@ export default async function PostsPage() {
     <Container className="py-12">
       {/* 헤더 */}
       <div className="mb-8">
-        <h1 className="mb-4 text-4xl font-bold text-foreground">글</h1>
+        <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">글</h1>
         {/* 글이 없으면 개수 줄을 그리지 않는다 — 아래 빈 상태 문장이 같은 말을 한다 */}
         {allPosts.length > 0 && (
           <p className="text-lg text-muted-foreground">
