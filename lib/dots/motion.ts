@@ -82,7 +82,7 @@ export function freeze(t: Timeline, shape: number): Timeline {
 
 /**
  * 보는 도중 모션 줄이기를 켰을 때 멈출 모양: 지금 모양(가는 중이면 가던 모양), 흩어진 때는 첫 모양.
- * 그림이 한 번 더 바뀌지 않게(허브 2026-11-13, 시안 `still(Math.max(si, 0))`과 같다).
+ * 그림이 한 번 더 바뀌지 않게(시안 `still(Math.max(si, 0))`과 같다).
  */
 export function stillShape(t: Timeline): number {
   return Math.max(t.shape, 0)

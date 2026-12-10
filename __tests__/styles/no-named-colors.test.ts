@@ -1,6 +1,7 @@
 import fs from 'fs'
 import path from 'path'
 import { describe, it, expect } from 'vitest'
+import { NAMED } from '../helpers/namedColors'
 
 /**
  * 색은 토큰 클래스(text-foreground·bg-card·border-border …)로만 쓴다.
@@ -8,9 +9,6 @@ import { describe, it, expect } from 'vitest'
  * 넷째 묶음 작업 3~5가 차례로 대상을 넓힌다 — 아직 정리하지 않은 폴더·파일은 NOT_YET에 둔다.
  */
 export const NOT_YET: string[] = []
-
-const NAMED =
-  /\b(bg|text|border|ring|from|to|via|fill|stroke|outline|divide|placeholder|decoration|shadow)-(gray|slate|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b|\b(bg|text|border)-(white|black)\b/
 
 const ROOT = path.resolve(__dirname, '../..')
 

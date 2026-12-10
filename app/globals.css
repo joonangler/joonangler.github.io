@@ -1,5 +1,6 @@
 @import 'tailwindcss';
 
+/* 문서 뿌리(html)에 고정한 dark 클래스에 dark 변형을 묶는다. 이 줄이 없으면 dark 변형이 기기의 밝기 설정을 따라, 밝은 설정의 기기에서만 빠진다. */
 @custom-variant dark (&:is(.dark *));
 
 /* v4의 hover는 @media (hover: hover)에서만 적용된다. 터치 기기에서도 v3처럼 탭하면 hover 스타일이 걸리게 한다. */
@@ -43,7 +44,7 @@
   --color-input: var(--line);
   --color-ring: var(--ink);
 
-  /* 셋째 글자(번호·아이콘·꺾쇠·인용 막대·링크 밑줄). 옛 변수에는 셋째 단계가 없다 */
+  /* 셋째 글자(번호·아이콘·꺾쇠·인용 막대·링크 밑줄) */
   --color-ink-3: var(--ink-3);
 
   /* v4.3 기본 sans 스택(-apple-system, Segoe UI, Roboto…)은 v3와 달라 macOS 밖에서 글꼴이 바뀐다. v3 값으로 되돌린다. */
@@ -81,7 +82,7 @@
 }
 
 @layer base {
-  /* 사이트 틀 토큰 (설계 §12-1). 강조색 없음. --ring-shadow는 기존 --ring(hsl 채널)과 이름이 겹쳐 바꿨다. */
+  /* 사이트 틀 토큰 (설계 §12-1). 강조색 없음. */
   :root {
     --bg: #000;
     --ink: #fff;
@@ -1544,7 +1545,8 @@
   .email-copy__address:focus-visible,
   .contact-line__channels a:focus-visible,
   .work-link:focus-visible,
-  .about-channels a:focus-visible {
+  .about-channels a:focus-visible,
+  .posts-error__retry:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
