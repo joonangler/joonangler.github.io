@@ -65,26 +65,24 @@ test.describe('Responsive Design', () => {
     const page = await context.newPage()
 
     await page.goto('/')
+    await page.waitForLoadState('networkidle') // 하이드레이션 전에 누르면 단추가 아무 일도 하지 않는다
 
-    // 모바일 메뉴 버튼 확인 (햄버거 메뉴)
-    const menuButton = page.locator('button[aria-label*="menu"], button[aria-label*="메뉴"], [data-testid="mobile-menu-toggle"]')
+    // 사이트 내비만 본다 — 페이지 전체의 nav는 개발 서버의 오류 오버레이 <nav>까지 잡는다
+    const nav = page.getByRole('navigation', { name: '사이트' })
+    const menuButton = nav.getByRole('button', { name: '메뉴' })
+    const tabs = nav.locator('#site-nav-tabs')
 
-    // 모바일 메뉴 버튼이 있거나, 메뉴가 항상 표시되어야 함
-    const menuButtonExists = await menuButton.count() > 0
-    const navVisible = await page.locator('nav').isVisible()
+    // 좁은 화면(860px 아래)에서는 탭이 접혀 있고 「메뉴」 단추가 보인다
+    await expect(nav).toBeVisible()
+    await expect(menuButton).toBeVisible()
+    await expect(menuButton).toHaveAttribute('aria-expanded', 'false')
+    await expect(tabs).toBeHidden()
 
-    expect(menuButtonExists || navVisible).toBe(true)
-
-    // 메뉴 버튼이 있으면 클릭 테스트
-    if (menuButtonExists) {
-      await menuButton.first().click()
-
-      // 메뉴가 열렸는지 확인
-      await page.waitForTimeout(300) // 애니메이션 대기
-
-      const nav = page.locator('nav')
-      await expect(nav).toBeVisible()
-    }
+    // 누르면 탭이 펼쳐진다
+    await menuButton.click()
+    await expect(menuButton).toHaveAttribute('aria-expanded', 'true')
+    await expect(tabs).toBeVisible()
+    await expect(tabs.getByRole('link', { name: '블로그' })).toBeVisible()
 
     await context.close()
   })
