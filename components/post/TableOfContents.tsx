@@ -152,7 +152,7 @@ export function TableOfContents({
           className={cn(
             'flex cursor-pointer items-center justify-between p-4',
             'text-sm font-semibold uppercase tracking-wide text-card-foreground',
-            'transition-colors hover:bg-foreground/10',
+            'transition-colors hover:bg-lift',
             'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
             'list-none [&::-webkit-details-marker]:hidden'
           )}

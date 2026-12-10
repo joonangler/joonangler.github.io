@@ -38,7 +38,7 @@ export function SeriesNavBottom({ navigation }: SeriesNavProps) {
         {previous ? (
           <Link
             href={`/posts/${previous.slug}`}
-            className="group flex items-center gap-3 p-6 transition-colors hover:bg-foreground/10"
+            className="group flex items-center gap-3 p-6 transition-colors hover:bg-lift"
           >
             <ChevronLeft className="h-5 w-5 shrink-0 text-ink-3 transition-transform group-hover:-translate-x-1" />
             <div className="flex-1 text-left">
@@ -65,7 +65,7 @@ export function SeriesNavBottom({ navigation }: SeriesNavProps) {
         {next ? (
           <Link
             href={`/posts/${next.slug}`}
-            className="group flex items-center gap-3 p-6 transition-colors hover:bg-foreground/10"
+            className="group flex items-center gap-3 p-6 transition-colors hover:bg-lift"
           >
             <div className="flex-1 text-right">
               <p className="text-xs font-medium text-muted-foreground">
@@ -93,7 +93,7 @@ export function SeriesNavBottom({ navigation }: SeriesNavProps) {
       <div className="border-t border-border">
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex w-full items-center justify-between px-6 py-4 text-left transition-colors hover:bg-foreground/10"
+          className="flex w-full items-center justify-between px-6 py-4 text-left transition-colors hover:bg-lift"
           aria-expanded={isExpanded}
           aria-controls="series-posts-list"
         >
@@ -119,7 +119,7 @@ export function SeriesNavBottom({ navigation }: SeriesNavProps) {
                 return (
                   <li key={post.slug}>
                     {isCurrent ? (
-                      <div className="flex items-center gap-4 bg-foreground/5 px-6 py-3">
+                      <div className="flex items-center gap-4 bg-reading px-6 py-3">
                         <span className="shrink-0 text-sm font-semibold text-foreground">
                           {post.seriesOrder || '?'}
                         </span>
@@ -137,7 +137,7 @@ export function SeriesNavBottom({ navigation }: SeriesNavProps) {
                         href={`/posts/${post.slug}`}
                         className={cn(
                           'flex items-center gap-4 px-6 py-3 transition-colors',
-                          'hover:bg-foreground/10'
+                          'hover:bg-lift'
                         )}
                       >
                         <span className="shrink-0 text-sm font-medium text-muted-foreground">

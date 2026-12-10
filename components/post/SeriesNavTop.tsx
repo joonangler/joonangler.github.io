@@ -63,7 +63,7 @@ export function SeriesNavTop({ navigation }: SeriesNavProps) {
       <div className="border-t border-border">
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex w-full items-center justify-between px-6 py-4 text-left transition-colors hover:bg-foreground/10"
+          className="flex w-full items-center justify-between px-6 py-4 text-left transition-colors hover:bg-lift"
           aria-expanded={isExpanded}
           aria-controls="series-posts-list"
         >
@@ -89,7 +89,7 @@ export function SeriesNavTop({ navigation }: SeriesNavProps) {
                 return (
                   <li key={post.slug}>
                     {isCurrent ? (
-                      <div className="flex items-center gap-4 bg-foreground/5 px-6 py-3">
+                      <div className="flex items-center gap-4 bg-reading px-6 py-3">
                         <span className="shrink-0 text-sm font-semibold text-foreground">
                           {post.seriesOrder || '?'}
                         </span>
@@ -107,7 +107,7 @@ export function SeriesNavTop({ navigation }: SeriesNavProps) {
                         href={`/posts/${post.slug}`}
                         className={cn(
                           'flex items-center gap-4 px-6 py-3 transition-colors',
-                          'hover:bg-foreground/10'
+                          'hover:bg-lift'
                         )}
                       >
                         <span className="shrink-0 text-sm font-medium text-muted-foreground">

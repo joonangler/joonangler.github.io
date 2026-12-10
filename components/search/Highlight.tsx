@@ -91,7 +91,7 @@ export function Highlight({ text, query, className }: HighlightProps) {
           <mark
             key={i}
             className={cn(
-              'bg-foreground/20 text-foreground',
+              'bg-match text-foreground',
               'font-semibold rounded-sm px-0.5',
               'not-italic', // Override any italic styles
               className
