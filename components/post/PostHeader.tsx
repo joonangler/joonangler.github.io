@@ -29,7 +29,7 @@ export function PostHeader({ post }: PostHeaderProps) {
           {post.seriesOrder && (
             <>
               <span>/</span>
-              <span>Part {post.seriesOrder}</span>
+              <span>{post.seriesOrder}편</span>
             </>
           )}
         </div>
