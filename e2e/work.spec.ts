@@ -6,6 +6,7 @@ import { lowContrast } from './helpers/contrast'
 const ROUTES: [string, string][] = [
   ['/work/', '작업'],
   ['/work/ondobeach/', '온도비치'],
+  ['/work/homepage/', '이 홈페이지'],
 ]
 for (const [path, h1] of ROUTES) {
   test(`${path} answers 200 with its own h1`, async ({ page }) => {
@@ -66,7 +67,7 @@ for (const width of [320, 1440]) {
 test.describe('without javascript', () => {
   test.use({ javaScriptEnabled: false, reducedMotion: 'reduce' })
   test('nothing on the work pages is below 4.5:1', async ({ page }) => {
-    for (const p of ['/work/', '/work/ondobeach/']) {
+    for (const p of ['/work/', '/work/ondobeach/', '/work/homepage/']) {
       await page.goto(p)
       await expect(page.getByRole('heading', { level: 2, name: '맡은 범위' })).toHaveCount(p === '/work/' ? 0 : 1)
       expect(await lowContrast(page)).toEqual([])
