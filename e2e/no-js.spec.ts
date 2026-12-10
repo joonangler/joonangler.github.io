@@ -8,7 +8,7 @@ test.describe('without javascript', () => {
 
   test('every ready tab is reachable on a narrow screen', async ({ page }) => {
     await page.goto('/')
-    for (const name of ['서비스', '블로그', '문의']) {
+    for (const name of ['서비스', '작업', '블로그', '문의']) {
       await expect(tabs(page).getByRole('link', { name, exact: true })).toBeVisible()
     }
   })

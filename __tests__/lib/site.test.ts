@@ -3,10 +3,10 @@ import { getActiveNavId, getNavItems, isNavReady } from '@/lib/site'
 
 describe('site nav', () => {
   it('lists ready tabs in order', () => {
-    expect(getNavItems().map((i) => i.label)).toEqual(['서비스', '블로그', '문의'])
+    expect(getNavItems().map((i) => i.label)).toEqual(['서비스', '작업', '블로그', '문의'])
   })
   it('knows which tabs are not ready yet', () => {
-    expect(isNavReady('work')).toBe(false)
+    expect(isNavReady('work')).toBe(true)
     expect(isNavReady('about')).toBe(false)
     expect(isNavReady('blog')).toBe(true)
   })

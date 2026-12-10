@@ -90,10 +90,10 @@ describe('ServiceSections', () => {
     expect(screen.getByRole('heading', { level: 2, name: beta.contactLine })).toBeTruthy()
   })
 
-  it('related work cards are not links until the work tab is ready', () => {
+  it('related work cards link to their case now that the work tab is ready', () => {
     render(<ServiceSections service={alpha} body={null} works={works} />)
     expect(screen.getByText(works[0].title)).toBeTruthy()
-    expect(screen.queryAllByRole('link').filter((a) => href(a).startsWith('/work'))).toHaveLength(0)
+    expect(screen.queryAllByRole('link').filter((a) => href(a).startsWith('/work')).map(href)).toEqual(['/work/one'])
   })
 })
 
