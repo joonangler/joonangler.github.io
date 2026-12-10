@@ -37,10 +37,12 @@ test.describe('js guard — bundles blocked', () => {
     })
   }
 
-  test('all ready tabs are visible on a narrow screen', async ({ page }) => {
+  // 탭은 접혀 있고 「메뉴」 단추가 스크립트 없이 연다(접힘이 js 클래스에 기대지 않는다) — 열어서 닿는 것도 닿는 것이다.
+  test('all ready tabs are reachable on a narrow screen by opening the menu', async ({ page }) => {
     await blockBundles(page)
     await page.goto('/')
     await page.waitForTimeout(WAIT_MS)
+    await page.getByRole('navigation', { name: '사이트' }).getByRole('button', { name: '메뉴' }).click()
     for (const name of ['서비스', '작업', '블로그', '소개', '문의']) {
       await expect(page.locator('#site-nav-tabs').getByRole('link', { name, exact: true })).toBeVisible()
     }

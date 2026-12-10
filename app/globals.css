@@ -366,6 +366,17 @@
   .site-nav__tabs {
     display: flex;
     gap: 4px;
+    /* 탭 상자는 popover다 — 브라우저 기본 상자(떠 있는 가운데 판)를 풀어, 넓은 화면에서는 닫힌 채로도 늘 펼친 한 줄이다. */
+    position: static;
+    inset: auto;
+    width: auto;
+    height: auto;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: transparent;
+    color: inherit;
   }
   .site-nav__tab {
     display: inline-flex;
@@ -393,48 +404,72 @@
   }
 
   @media (max-width: 860px) {
+    /* 기본: 탭 상자(popover)를 모르는 브라우저. 내비를 고정하지 않고 흐름 안에 놓아 탭이 본문을 밀어 낸다 — 덮지 않는다.
+       「메뉴」 단추는 눌러도 아무 일이 없으므로 보이지 않는다(기본 display: none). */
     .site-nav {
-      left: 16px;
-      right: 16px;
+      position: relative;
+      top: auto;
+      left: auto;
       translate: none;
-      justify-content: space-between;
+      flex-wrap: wrap;
+      margin: 16px 16px 0;
+      border-radius: 22px;
     }
     .site-nav__tabs {
-      position: absolute;
-      top: calc(100% + 8px);
-      left: 0;
-      right: 0;
+      flex: 1 0 100%;
       flex-direction: column;
       gap: 2px;
       padding: 8px;
-      border-radius: 22px;
-      background: color-mix(in srgb, var(--bg) 88%, transparent);
-      backdrop-filter: blur(14px);
-      box-shadow: var(--ring-shadow);
     }
     .site-nav__tab {
       height: 48px;
       font-size: 17px;
     }
-    /* 접힘은 html.js 아래에서만 건다 — 자바스크립트가 꺼지면 탭이 펼쳐진 채 남는다. */
-    .js .site-nav__menu {
-      position: relative;
-      display: inline-flex;
-      align-items: center;
-      height: 40px;
-      padding: 0 14px;
-      border-radius: 999px;
-      font-size: 15px;
-      color: var(--ink-2);
-    }
-    /* 누르는 자리를 44px 이상으로 */
-    .js .site-nav__menu::after {
-      content: '';
-      position: absolute;
-      inset: -2px 0;
-    }
-    .js .site-nav__tabs[data-open='false'] {
-      display: none;
+
+    /* popover를 아는 브라우저: 떠 있는 알약 안에 이름과 「메뉴」만 두고, 탭 상자는 아래로 펼친다.
+       접힘은 브라우저가 쥔다(닫힌 popover는 display: none) — 자바스크립트도, html.js 클래스도 필요 없다. */
+    @supports selector(:popover-open) {
+      .site-nav {
+        position: fixed;
+        top: 16px;
+        left: 16px;
+        right: 16px;
+        flex-wrap: nowrap;
+        margin: 0;
+        border-radius: 999px;
+        justify-content: space-between;
+      }
+      .site-nav__menu {
+        position: relative;
+        display: inline-flex;
+        align-items: center;
+        height: 40px;
+        padding: 0 14px;
+        border-radius: 999px;
+        font-size: 15px;
+        color: var(--ink-2);
+      }
+      /* 누르는 자리를 44px 이상으로 */
+      .site-nav__menu::after {
+        content: '';
+        position: absolute;
+        inset: -2px 0;
+      }
+      /* 위쪽 76px = 알약 위 16 + 알약 높이 52(안쪽 여백 6 + 40 + 6) + 사이 8. 넓이는 알약과 같다. */
+      .site-nav__tabs {
+        position: fixed;
+        top: 76px;
+        left: 16px;
+        right: 16px;
+        flex: none;
+        border-radius: 22px;
+        background: color-mix(in srgb, var(--bg) 88%, transparent);
+        backdrop-filter: blur(14px);
+        box-shadow: var(--ring-shadow);
+      }
+      .site-nav__tabs:not(:popover-open) {
+        display: none;
+      }
     }
   }
 
