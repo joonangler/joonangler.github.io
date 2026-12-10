@@ -36,7 +36,7 @@ export const SERVICES_PAGE: {
 /** 서비스 목록 문안의 타입 — 시험이 원칙·하지 않는 일이 채워진 판을 만들 때도 같은 타입을 쓴다. */
 export type ServicesCopy = typeof SERVICES_PAGE
 
-/** 작업 목록 띠. lead는 화면의 한 문장이자 메타 설명이다. 허브 초안, 사용자 확인 전(확정되면 provisional을 뗀다). */
+/** 작업 목록 띠. lead는 화면의 한 문장이자 메타 설명이다. 자리 문안 — 확정되면 provisional을 뗀다. */
 export const WORK_PAGE: { title: '작업'; lead: Copy } = {
   title: '작업',
   lead: { text: '만든 것과 만든 까닭, 맡은 범위입니다.', provisional: true },
