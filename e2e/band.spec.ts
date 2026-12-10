@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test'
 for (const width of [320, 390, 768, 1024]) {
   test.describe(`${width}px`, () => {
     test.use({ viewport: { width, height: 700 } })
-    for (const path of ['/services/', '/work/', '/work/ondobeach/', '/about/', '/contact/']) {
+    for (const path of ['/services/', '/work/', '/work/ondobeach/', '/work/homepage/', '/about/', '/contact/']) {
       test(`${path}: the pause button does not cover the band text`, async ({ page }) => {
         await page.goto(path)
         await expect(page.getByRole('button', { name: '배경 멈춤' })).toBeVisible()
