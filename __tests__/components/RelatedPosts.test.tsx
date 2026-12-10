@@ -7,7 +7,7 @@ import { mockPost } from '../helpers/mockData'
 describe('RelatedPosts — 시리즈 순서', () => {
   it('writes the series order as 「N편」, the same form the series navigation uses', () => {
     render(<RelatedPosts posts={[{ ...mockPost, series: '시험 시리즈', seriesOrder: 2 }]} />)
-    expect(screen.getByText(/시험 시리즈 · 2편/)).toBeInTheDocument()
+    expect(screen.getByText(/시험 시리즈 · 2편/)).toBeTruthy()
     expect(screen.queryByText(/Part/)).toBeNull()
   })
 })
