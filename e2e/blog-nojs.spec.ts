@@ -3,9 +3,8 @@ import { test, expect } from '@playwright/test'
 test.use({ javaScriptEnabled: false })
 
 // 정적 HTML의 Suspense 대기 자리는 운영 빌드에서만 나온다 — 개발 서버는 /search/를 서버에서 다 그려서
-// 스크립트를 꺼도 검색 화면이 보인다. 운영 빌드(글은 e2e fixtures)를 3000번에 띄우고 E2E_STATIC=1로 돌린다:
-//   POSTS_DIR=$PWD/e2e/fixtures/posts DRAFTS_DIR=$PWD/e2e/fixtures/drafts npm run build:production
-//   python3 -m http.server 3000 -d out &   E2E_STATIC=1 npx playwright test e2e/blog-nojs.spec.ts --project=chromium
+// 스크립트를 꺼도 검색 화면이 보인다. 운영 빌드(글은 e2e fixtures)에서만 뜻이 있어 E2E_STATIC=1일 때만 돈다.
+// 빌드·띄우기·시험·내리기를 한 명령으로: `npm run test:e2e:static` (건너뜀이 있으면 그 명령이 실패한다)
 
 test('the post list shows its first page without scripts', async ({ page }) => {
   await page.goto('/posts/')
