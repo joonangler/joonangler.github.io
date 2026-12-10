@@ -1,0 +1,42 @@
+import { Metadata } from 'next'
+import { getPageMetadata } from '@/lib/seo'
+import { WORK_PAGE } from '@/content/site'
+import { getAllWork, workKindLabel } from '@/lib/work'
+import { PageBand } from '@/components/site/PageBand'
+import { WorkCard } from '@/components/site/Card'
+
+export function generateMetadata(): Metadata {
+  return getPageMetadata({
+    title: WORK_PAGE.title,
+    description: WORK_PAGE.lead.text,
+    path: '/work/',
+  })
+}
+
+/**
+ * 작업 목록(설계 §7): 낮은 띠 → 작업 카드 격자. 작업이 하나면 넓은 카드 한 장이고, 자리만 잡은 카드는 내지 않는다.
+ * 띠 바로 아래라 첫 화면 안이다 — 스크롤 등장을 걸지 않고 캡처를 바로 받는다(숨김이 하이드레이션까지 LCP를 민다).
+ */
+export default function WorkPage() {
+  const works = getAllWork()
+  const single = works.length === 1
+  return (
+    <>
+      <PageBand title={WORK_PAGE.title} lead={WORK_PAGE.lead.text} />
+      <div className="home-sections">
+        {works.length > 0 && (
+          <section className="work-list">
+            <div className="site-wrap">
+              <h2 className="sr-only">작업 목록</h2>
+              <div className={single ? 'works works--single' : 'works'}>
+                {works.map((w) => (
+                  <WorkCard key={w.slug} work={w} href={`/work/${w.slug}/`} label={workKindLabel(w.kind)} wide={single} eager />
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
+      </div>
+    </>
+  )
+}

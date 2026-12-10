@@ -11,6 +11,33 @@ test.describe('reduced motion', () => {
     const b = await page.locator('canvas').first().screenshot()
     expect(a.equals(b)).toBe(true)
   })
+
+  test('the work list band canvas stands still', async ({ page }) => {
+    await page.goto('/work/')
+    await page.waitForTimeout(800)
+    const a = await page.locator('canvas').first().screenshot()
+    await page.waitForTimeout(1000)
+    const b = await page.locator('canvas').first().screenshot()
+    expect(a.equals(b)).toBe(true)
+  })
+
+  // 스크롤 등장은 움직임 없이 또렷해지기만 한다 — 위로 떠오르는 transform도, 열리는 clip-path 전환도 없다.
+  test('scroll reveals on a work case do not move', async ({ page }) => {
+    await page.goto('/work/ondobeach/')
+    const rise = page.locator('.rise-in')
+    const title = page.locator('.reveal')
+    await expect(rise).toHaveCount(4) // 「화면」의 그림 넷 — 0개면 아래 반복이 아무것도 안 보고 통과한다
+    await expect(title).toHaveCount(5) // 스크롤 등장이 걸린 구역 제목 다섯 — 첫 화면 안의 「무엇」은 걸지 않는다
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.waitForTimeout(600)
+    for (const el of await rise.all()) expect(await el.evaluate((n) => getComputedStyle(n).transform)).toBe('none')
+    // 드러난 제목의 clip-path는 `inset(0px)`(전부 보임)으로 끝난다 — 닫힌 모양이 아니고, 전환이 없어야 움직임이 없다
+    for (const el of await title.all()) {
+      const { clip, dur } = await el.evaluate((n) => ({ clip: getComputedStyle(n).clipPath, dur: getComputedStyle(n).transitionDuration }))
+      expect(['none', 'inset(0px)']).toContain(clip)
+      expect(dur).toBe('0s')
+    }
+  })
 })
 
 test('without reduced motion the canvas moves', async ({ page }) => {
@@ -19,6 +46,22 @@ test('without reduced motion the canvas moves', async ({ page }) => {
   const a = await page.locator('canvas').first().screenshot()
   await page.waitForTimeout(1000)
   expect(a.equals(await page.locator('canvas').first().screenshot())).toBe(false)
+})
+
+test('without reduced motion the work list band canvas moves', async ({ page }) => {
+  await page.goto('/work/')
+  await page.waitForTimeout(800)
+  const a = await page.locator('canvas').first().screenshot()
+  await page.waitForTimeout(1000)
+  expect(a.equals(await page.locator('canvas').first().screenshot())).toBe(false)
+})
+
+// 위 모션 줄이기 시험의 짝 — 아직 안 본 그림은 아래로 밀려 있어야, 「옮겨지지 않았다」가 공허하지 않다
+test('without reduced motion an unseen shot waits offset below', async ({ page }) => {
+  await page.goto('/work/ondobeach/')
+  const last = page.locator('.rise-in').last()
+  await expect(last).toHaveCount(1)
+  expect(await last.evaluate((n) => getComputedStyle(n).transform)).not.toBe('none')
 })
 
 test('words rise one after another when scripts run', async ({ page }) => {

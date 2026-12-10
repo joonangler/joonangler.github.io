@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test'
 import { BLOG_PAGES } from './helpers/blog-pages'
 
 const widths = [320, 390, 768, 1024, 1440]
-const paths = [...new Set(['/', '/services/', '/services/web-app-fix/', '/contact/', '/posts/', ...BLOG_PAGES])]
+const paths = [...new Set(['/', '/services/', '/services/web-app-fix/', '/work/', '/work/ondobeach/', '/contact/', '/posts/', ...BLOG_PAGES])]
 
 for (const width of widths) {
   test.describe(`${width}px`, () => {

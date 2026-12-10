@@ -786,6 +786,10 @@
   .works--single {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* 작업 목록 쪽: 띠 아래 격자 위 여백(서비스 목록의 .services-cards와 같다) */
+  .work-list {
+    padding-top: clamp(40px, 6vw, 72px);
+  }
   .work-card .card-panel {
     background: #0d0d0d;
   }
@@ -1027,10 +1031,59 @@
     text-wrap: pretty;
   }
 
+  /* 작업 사례 띠의 표시: 카드의 .card-tag와 같은 크기·색, 제목 위 한 줄 */
+  .page-band p.page-band__kicker {
+    margin: 0 0 12px;
+    font-size: 14px;
+    line-height: 1.4;
+    letter-spacing: 0;
+    color: var(--ink-2);
+  }
+
   @media (max-width: 860px) {
     .page-band__inner {
       padding-bottom: 84px;
     }
+  }
+
+  /* 작업 사례: 화면 캡처 · 쓴 기술 · 주소 */
+  .work-shots {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    max-width: 1320px;
+  }
+  .work-shot {
+    margin: 0;
+  }
+  .work-shot img {
+    display: block;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+    outline: 1px solid var(--img-outline);
+    outline-offset: -1px;
+  }
+  .work-shot--tall {
+    width: min(320px, 100%);
+  }
+  .work-text {
+    text-wrap: pretty;
+  }
+  .work-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    font-size: 19px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+  .service-block__body > p > a.work-link {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 
   .services-cards {
@@ -1436,7 +1489,8 @@
   .home-more:focus-visible,
   .log-row:focus-visible,
   .email-copy__address:focus-visible,
-  .contact-line__channels a:focus-visible {
+  .contact-line__channels a:focus-visible,
+  .work-link:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
@@ -1445,13 +1499,15 @@
   }
   .home-more:focus-visible,
   .email-copy__address:focus-visible,
-  .contact-line__channels a:focus-visible {
+  .contact-line__channels a:focus-visible,
+  .work-link:focus-visible {
     border-radius: 6px;
   }
 
   /* 글 링크는 줄 높이(≈26px)가 누르는 자리라 좁은 화면에서 44px에 못 미친다 — 보이는 크기는 두고 누르는 자리만 넓힌다 */
   .home-more,
-  .contact-line__channels a {
+  .contact-line__channels a,
+  .work-link {
     display: inline-block;
     padding-block: 10px;
     margin-block: -10px;

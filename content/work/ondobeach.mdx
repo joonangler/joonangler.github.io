@@ -1,10 +1,37 @@
 ---
 title: 온도비치
-summary: 해수욕장과 해양 관측소의 수온을 지도 한 장에 모은 서비스
+summary: 직접 만들어 운영 중인 수온 지도 서비스. 해수욕장과 해양 관측소의 수온을 지도 한 장에 모았습니다.
 kind: own
 order: 1
 cover: /work/ondobeach/home.jpg
 coverAlt: 온도비치 첫 화면
 url: https://ondobeach.com
+why: 바다낚시가 취미라, 제가 보려고 만들었습니다.
+role: 기획부터 화면, 데이터 수집과 가공, 데이터베이스, 배포와 운영까지 한 사람이 맡아, 방향을 정하고 결과를 검토했습니다. 코드 작성에는 AI 코딩 도구(Claude Code)를 썼습니다.
+stack:
+  - Next.js
+  - TypeScript
+  - MapLibre
+  - PostgreSQL(PostGIS)
+  - Tailwind CSS
+shots:
+  - src: /work/ondobeach/home.jpg
+    width: 1440
+    height: 900
+    alt: "온도비치 첫 화면 — 한반도 연안의 수온을 색으로 칠한 지도, 왼쪽의 지역 목록, 아래쪽의 날짜별 예보 막대"
+  - src: /work/ondobeach/region.jpg
+    width: 1440
+    height: 900
+    alt: "부산광역시 페이지 — 시군구 목록, 지역 설명, 해수욕장마다의 수온"
+  - src: /work/ondobeach/beach.jpg
+    width: 1440
+    height: 900
+    alt: "해운대해수욕장 상세 — 지점 설명, 최근 7일 수온 막대그래프, 활동별 해석, 주변 지점의 수온"
+  - src: /work/ondobeach/phone.jpg
+    width: 640
+    height: 1385
+    alt: "휴대폰에서 본 온도비치 첫 화면 — 수온 지도와 예보 시간 막대"
 provisional: true
 ---
+
+해수욕장과 해양 관측소의 수온을 지도 한 장에 모아 보여 줍니다. 공공기관의 관측 자료를 자동으로 모아 갱신하고, 며칠 뒤까지의 수온 예보를 시간대별로 넘겨 볼 수 있습니다. 지점마다 수온, 파고, 물때, 바람과 최근 7일 기록을 한 화면에 정리했습니다.

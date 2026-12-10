@@ -40,7 +40,7 @@ test.describe('js guard — bundles blocked', () => {
     await blockBundles(page)
     await page.goto('/')
     await page.waitForTimeout(WAIT_MS)
-    for (const name of ['서비스', '블로그', '문의']) {
+    for (const name of ['서비스', '작업', '블로그', '문의']) {
       await expect(page.locator('#site-nav-tabs').getByRole('link', { name, exact: true })).toBeVisible()
     }
   })

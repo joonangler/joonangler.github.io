@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { Block } from '@/components/site/Block'
 import { Reveal } from '@/components/site/Reveal'
 import { WorkCard } from '@/components/site/Card'
 import { ContactLine } from '@/components/site/ContactLine'
@@ -7,19 +8,6 @@ import { StepList } from '@/components/services/StepList'
 import { isNavReady } from '@/lib/site'
 import type { Service } from '@/lib/services'
 import { workKindLabel, type Work } from '@/lib/work'
-
-function Block({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <section className="home-block">
-      <div className="site-wrap">
-        <Reveal kind="title" as="h2">
-          {title}
-        </Reveal>
-        <div className="service-block__body">{children}</div>
-      </div>
-    </section>
-  )
-}
 
 function TextList({ items }: { items: string[] }) {
   return (

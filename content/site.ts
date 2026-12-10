@@ -48,6 +48,12 @@ export const SERVICES_PAGE: {
   contactLine: { text: '하려는 일이 있으면 문의로 알려 주세요', provisional: true },
 }
 
+/** 작업 목록 띠. lead는 화면의 한 문장이자 메타 설명이다. 허브 초안, 사용자 확인 전(확정되면 provisional을 뗀다). */
+export const WORK_PAGE: { title: '작업'; lead: Copy } = {
+  title: '작업',
+  lead: { text: '만든 것과 만든 까닭, 맡은 범위입니다.', provisional: true },
+}
+
 export const CONTACT_PAGE: {
   title: '문의'
   lead: '하려는 일을 알려 주세요'
