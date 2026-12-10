@@ -27,7 +27,7 @@ test.describe('reduced motion', () => {
     const rise = page.locator('.rise-in')
     const title = page.locator('.reveal')
     await expect(rise).toHaveCount(4) // 「화면」의 그림 넷 — 0개면 아래 반복이 아무것도 안 보고 통과한다
-    await expect(title).toHaveCount(6) // 구역 제목 여섯(주소 있음)
+    await expect(title).toHaveCount(5) // 스크롤 등장이 걸린 구역 제목 다섯 — 첫 화면 안의 「무엇」은 걸지 않는다
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await page.waitForTimeout(600)
     for (const el of await rise.all()) expect(await el.evaluate((n) => getComputedStyle(n).transform)).toBe('none')

@@ -11,7 +11,10 @@ import { workHost, type Work } from '@/lib/work'
 export function WorkSections({ work, body }: { work: Work; body: ReactNode }) {
   return (
     <div className="home-sections">
-      <Block title="무엇">{body}</Block>
+      {/* 낮은 띠 바로 아래라 첫 화면 안이다 — 제목에 스크롤 등장을 걸지 않는다 */}
+      <Block title="무엇" reveal={false}>
+        {body}
+      </Block>
       <Block title="왜">
         <p className="work-text">{work.why}</p>
       </Block>

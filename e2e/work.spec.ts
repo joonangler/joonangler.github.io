@@ -15,17 +15,36 @@ for (const [path, h1] of ROUTES) {
   })
 }
 
-// 실제 content/work. 작업의 수에 기대지 않는다(장 수는 온도비치 사례 하나의 것).
-test('every shot has its real size', async ({ page }) => {
-  await page.goto('/work/ondobeach/')
-  const imgs = page.locator('main figure img')
-  await expect(imgs).toHaveCount(4) // 온도비치의 shots 넷 — 0장이면 아래 반복이 아무것도 안 보고 통과하므로 먼저 센다
-  for (const img of await imgs.all()) {
-    await img.scrollIntoViewIfNeeded()
-    await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
-    const [nw, nh, w, h] = await img.evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight, Number(el.getAttribute('width')), Number(el.getAttribute('height'))])
-    expect([nw, nh]).toEqual([w, h])
+// 실제 content/work. 작업의 수에 기대지 않는다 — 목록의 카드를 따라 모든 사례의 모든 캡처를 잰다(Task 6이 작업을 더해도 같은 시험이 지킨다).
+// 로더는 캡처 파일이 있는지·크기가 맞는지 보지 않는다(CI는 e2e를 돌리지 않는다) — 이 시험이 로컬에서 그것을 맡는다.
+test('every shot of every work has its real size and is drawn undistorted', async ({ page }) => {
+  await page.goto('/work/')
+  const hrefs = await page.locator('a.work-card').evaluateAll((els) => els.map((a) => a.getAttribute('href')!))
+  expect(hrefs.length).toBeGreaterThan(0) // 0개면 아래 반복이 아무것도 안 보고 통과한다
+  for (const href of hrefs) {
+    await page.goto(href)
+    const imgs = page.locator('main figure img')
+    expect(await imgs.count(), `${href}의 캡처`).toBeGreaterThan(0)
+    if (href === '/work/ondobeach/') await expect(imgs).toHaveCount(4) // 온도비치의 shots 넷
+    for (const img of await imgs.all()) {
+      await img.scrollIntoViewIfNeeded()
+      await expect.poll(() => img.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true)
+      const [nw, nh, w, h] = await img.evaluate((el: HTMLImageElement) => [el.naturalWidth, el.naturalHeight, Number(el.getAttribute('width')), Number(el.getAttribute('height'))])
+      expect([nw, nh]).toEqual([w, h])
+      const box = (await img.boundingBox())!
+      expect(box.width / box.height).toBeCloseTo(nw / nh, 1) // CSS가 그림을 일그러뜨리지 않는다
+    }
   }
+})
+
+test('the address link is a 44px touch target and shows the site focus ring', async ({ page }) => {
+  await page.goto('/work/ondobeach/')
+  const link = page.locator('a.work-link')
+  await expect(link).toHaveCount(1)
+  expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44)
+  await link.focus()
+  // 사이트의 초점 규칙(2px 실선)이 먹는지 — 브라우저 기본 링은 outline-style이 auto라 가려진다
+  expect(await link.evaluate((el) => [getComputedStyle(el).outlineStyle, getComputedStyle(el).outlineWidth])).toEqual(['solid', '2px'])
 })
 
 for (const width of [320, 1440]) {

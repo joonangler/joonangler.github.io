@@ -1489,7 +1489,8 @@
   .home-more:focus-visible,
   .log-row:focus-visible,
   .email-copy__address:focus-visible,
-  .contact-line__channels a:focus-visible {
+  .contact-line__channels a:focus-visible,
+  .work-link:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
@@ -1498,13 +1499,15 @@
   }
   .home-more:focus-visible,
   .email-copy__address:focus-visible,
-  .contact-line__channels a:focus-visible {
+  .contact-line__channels a:focus-visible,
+  .work-link:focus-visible {
     border-radius: 6px;
   }
 
   /* 글 링크는 줄 높이(≈26px)가 누르는 자리라 좁은 화면에서 44px에 못 미친다 — 보이는 크기는 두고 누르는 자리만 넓힌다 */
   .home-more,
-  .contact-line__channels a {
+  .contact-line__channels a,
+  .work-link {
     display: inline-block;
     padding-block: 10px;
     margin-block: -10px;

@@ -25,6 +25,12 @@ describe('WorkSections', () => {
     expect(screen.getByText(one.why)).toBeTruthy()
     expect(screen.getByText(one.role)).toBeTruthy()
   })
+  it('draws the first title without scroll reveal — it sits in the first screen', () => {
+    render(<WorkSections work={one} body={<p>본문</p>} />)
+    const titles = screen.getAllByRole('heading', { level: 2 })
+    expect(titles[0].classList.contains('reveal')).toBe(false)
+    expect(titles.slice(1).map((h) => h.classList.contains('reveal'))).toEqual(titles.slice(1).map(() => true)) // 나머지는 걸려 있다 — 0개면 위 단정이 공허하다
+  })
   it('has no address section without a url', () => {
     render(<WorkSections work={two} body={<p>본문</p>} />)
     expect(screen.queryByRole('heading', { name: '주소' })).toBeNull()
