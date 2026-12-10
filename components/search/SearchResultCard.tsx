@@ -43,7 +43,7 @@ export function SearchResultCard({
 }: SearchResultCardProps) {
   return (
     <Link href={`/posts/${result.slug}`} className="group block">
-      <Card hover className="relative h-full">
+      <Card hover className="relative h-full overflow-hidden">
         {/* Development: Score Badge */}
         {showScore && (
           <Badge
@@ -56,7 +56,7 @@ export function SearchResultCard({
 
         {/* Cover Image */}
         {result.coverImage && (
-          <div className="relative mb-4 aspect-video w-full overflow-hidden rounded-t-lg">
+          <div className="relative mb-4 aspect-video w-full overflow-hidden">
             <Image
               src={result.coverImage}
               alt={result.title}
