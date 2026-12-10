@@ -6,12 +6,14 @@ import ServicesPage from '@/app/services/page'
 import ContactPage from '@/app/contact/page'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { ServiceSections } from '@/components/services/ServiceSections'
+import { ServicesList } from '@/components/services/ServicesList'
 import { WorkSections } from '@/components/work/WorkSections'
 import { AboutSections } from '@/components/about/AboutSections'
 import { aboutRoles } from '@/lib/about'
 import { getChannels } from '@/lib/channels'
-import { getServiceBySlug } from '@/lib/services'
+import { getAllServices, getServiceBySlug } from '@/lib/services'
 import { getAllWork, getWorkBySlug } from '@/lib/work'
+import { servicesCopy } from '../helpers/servicesCopy'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -40,6 +42,7 @@ describe('lists whose bullets are removed keep their list role', () => {
     const views = [
       render(await Home()),
       render(<ServicesPage />),
+      render(<ServicesList services={getAllServices()} copy={servicesCopy} />),
       render(<ContactPage />),
       render(<SiteFooter />),
       render(<ServiceSections service={alpha} body={null} works={works} />),

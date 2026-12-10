@@ -31,6 +31,19 @@ describe('home page sections', () => {
     expect(screen.queryByText('글 전체 보기')).toBeNull()
   })
 
+  it('has no 맡는 일 section while there is no service', async () => {
+    vi.stubEnv('SERVICES_DIR', emptyDir('no-services-'))
+    render(await Home())
+    expect(screen.queryByRole('heading', { name: '맡는 일' })).toBeNull()
+    expect(screen.queryByText('서비스 전체 보기')).toBeNull()
+    expect(screen.getByRole('heading', { name: '직접 만들어 운영하는 것' })).toBeTruthy()
+  })
+
+  it('draws 맡는 일 once a service exists', async () => {
+    render(await Home())
+    expect(screen.getByRole('heading', { name: '맡는 일' })).toBeTruthy()
+  })
+
   it('draws 기록 once posts exist', async () => {
     render(await Home())
     expect(screen.getByRole('heading', { name: '기록' })).toBeTruthy()

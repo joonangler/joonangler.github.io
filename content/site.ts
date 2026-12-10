@@ -17,36 +17,24 @@ export const HOME_HERO: { lines: string[][]; sub: string } = {
 export const SERVICES_PAGE: {
   title: '서비스'
   intro: Copy
+  pendingLead: Copy
   principles: { title: string; body: Copy }[]
   notDone: string[]
   contactLine: Copy
 } = {
   title: '서비스',
-  intro: { text: '맡는 일과 가격, 일하는 방식입니다.', provisional: true },
-  principles: [
-    {
-      title: '결제 전에 진단',
-      body: { text: '증상 화면과 오류 메시지, 소스를 먼저 봅니다.', provisional: true },
-    },
-    {
-      title: '범위와 금액은 글로',
-      body: { text: '범위와 금액을 먼저 글로 알려 드립니다.', provisional: true },
-    },
-    {
-      title: '복사본에서 작업',
-      body: { text: '운영 중인 데이터와 결제 기능은 승인 없이 손대지 않습니다.', provisional: true },
-    },
-    {
-      title: '문서와 권한 반납',
-      body: {
-        text: '어디를 왜 바꿨는지 문서로 드리고, 공유받은 키와 비밀번호는 작업 뒤 새로 발급하시기를 권합니다.',
-        provisional: true,
-      },
-    },
-  ],
-  notDone: ['소스를 받을 수 없는 서비스의 수정', '허락 없는 접근'],
+  // 서비스가 있을 때의 목록 머리 문장
+  intro: { text: '맡는 일과 가격, 일하는 방식입니다.' },
+  // 서비스가 0건일 때의 머리 문장 — 화면의 한 문장이자 메타 설명이다. 허브 초안, 사용자 확인 전(확정되면 provisional을 뗀다).
+  pendingLead: { text: '서비스를 준비하고 있습니다.', provisional: true },
+  // 실제 서비스가 정해지면 서비스의 진행 방식과 범위에서 다시 쓴다. 비어 있는 동안은 그 구역을 그리지 않는다.
+  principles: [],
+  notDone: [],
   contactLine: { text: '하려는 일이 있으면 문의로 알려 주세요', provisional: true },
 }
+
+/** 서비스 목록 문안의 타입 — 시험이 원칙·하지 않는 일이 채워진 판을 만들 때도 같은 타입을 쓴다. */
+export type ServicesCopy = typeof SERVICES_PAGE
 
 /** 작업 목록 띠. lead는 화면의 한 문장이자 메타 설명이다. 허브 초안, 사용자 확인 전(확정되면 provisional을 뗀다). */
 export const WORK_PAGE: { title: '작업'; lead: Copy } = {
