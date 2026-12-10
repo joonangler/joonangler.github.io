@@ -7,6 +7,9 @@ import ContactPage from '@/app/contact/page'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { ServiceSections } from '@/components/services/ServiceSections'
 import { WorkSections } from '@/components/work/WorkSections'
+import { AboutSections } from '@/components/about/AboutSections'
+import { aboutRoles } from '@/lib/about'
+import { getChannels } from '@/lib/channels'
 import { getServiceBySlug } from '@/lib/services'
 import { getAllWork, getWorkBySlug } from '@/lib/work'
 
@@ -31,7 +34,7 @@ describe('lists whose bullets are removed keep their list role', () => {
     vi.stubEnv('NEXT_PUBLIC_AUTHOR_EMAIL', 'someone@example.com')
     vi.stubEnv('NEXT_PUBLIC_GITHUB_URL', 'https://github.com/example')
     const classes = listStyleNoneClasses()
-    expect(classes.length).toBeGreaterThanOrEqual(8) // 자료가 바뀌어 0개가 되면 시험이 공허해진다
+    expect(classes.length).toBeGreaterThanOrEqual(11) // 자료가 바뀌어 0개가 되면 시험이 공허해진다
     const alpha = getServiceBySlug('alpha')!
     const works = getAllWork()
     const views = [
@@ -41,6 +44,7 @@ describe('lists whose bullets are removed keep their list role', () => {
       render(<SiteFooter />),
       render(<ServiceSections service={alpha} body={null} works={works} />),
       render(<WorkSections work={getWorkBySlug('one')!} body={null} />),
+      render(<AboutSections roles={aboutRoles(1)} channels={getChannels()} />),
     ]
     const missing: string[] = []
     const seen = new Set<string>()
