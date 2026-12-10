@@ -38,6 +38,29 @@ test.describe('reduced motion', () => {
       expect(dur).toBe('0s')
     }
   })
+
+  test('the about band canvas stands still', async ({ page }) => {
+    await page.goto('/about/')
+    await page.waitForTimeout(800)
+    const a = await page.locator('canvas').first().screenshot()
+    await page.waitForTimeout(1000)
+    const b = await page.locator('canvas').first().screenshot()
+    expect(a.equals(b)).toBe(true)
+  })
+
+  // 소개의 구역 제목은 clip-path로만 드러난다(transform은 늘 none이라 그것으로는 공허하다) — 열린 모양으로 끝나고 전환이 없어야 한다
+  test('scroll reveals on the about page do not move', async ({ page }) => {
+    await page.goto('/about/')
+    const title = page.locator('main .reveal')
+    await expect(title).toHaveCount(3) // AI를 쓰는 방식 · 다루는 기술 · 채널 — 첫 화면 안의 「하는 일」은 걸지 않는다
+    await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
+    await page.waitForTimeout(600)
+    for (const el of await title.all()) {
+      const { clip, dur } = await el.evaluate((n) => ({ clip: getComputedStyle(n).clipPath, dur: getComputedStyle(n).transitionDuration }))
+      expect(['none', 'inset(0px)']).toContain(clip)
+      expect(dur).toBe('0s')
+    }
+  })
 })
 
 test('without reduced motion the canvas moves', async ({ page }) => {
@@ -54,6 +77,22 @@ test('without reduced motion the work list band canvas moves', async ({ page }) 
   const a = await page.locator('canvas').first().screenshot()
   await page.waitForTimeout(1000)
   expect(a.equals(await page.locator('canvas').first().screenshot())).toBe(false)
+})
+
+test('without reduced motion the about band canvas moves', async ({ page }) => {
+  await page.goto('/about/')
+  await page.waitForTimeout(800)
+  const a = await page.locator('canvas').first().screenshot()
+  await page.waitForTimeout(1000)
+  expect(a.equals(await page.locator('canvas').first().screenshot())).toBe(false)
+})
+
+// 위 모션 줄이기 시험의 짝 — 아직 안 본 제목은 닫힌 clip-path로 기다린다
+test('without reduced motion an unseen about title waits clipped', async ({ page }) => {
+  await page.goto('/about/')
+  const last = page.getByRole('heading', { level: 2, name: '채널' })
+  await expect(last).toHaveCount(1)
+  expect(await last.evaluate((n) => getComputedStyle(n).clipPath)).toBe('inset(0px 0px 100%)')
 })
 
 // 위 모션 줄이기 시험의 짝 — 아직 안 본 그림은 아래로 밀려 있어야, 「옮겨지지 않았다」가 공허하지 않다

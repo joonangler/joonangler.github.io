@@ -1086,6 +1086,59 @@
     text-underline-offset: 0.2em;
   }
 
+  /* 소개(설계 §9): 띠 아래 제목 없는 소개 문단 둘, 하는 일 셋(굵은 첫 문장 + 뒤), 채널 줄 */
+  .about-intro {
+    padding-top: clamp(40px, 6vw, 72px);
+  }
+  .about-intro p {
+    margin: 0;
+    max-width: 30em;
+    font-size: clamp(19px, 2vw, 22px);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .about-intro p + p {
+    margin-top: 0.9em;
+  }
+  .about-roles {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    max-width: 40em;
+    border-bottom: 1px solid var(--line);
+  }
+  .about-roles li {
+    padding: 20px 0;
+    border-top: 1px solid var(--line);
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .about-roles strong {
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .about-channels {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    color: var(--ink-2);
+  }
+  .about-channels a {
+    font-weight: 600;
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 4px;
+    transition: text-decoration-color 150ms;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .about-channels a:hover {
+      text-decoration-color: var(--ink-2);
+    }
+  }
+
   .services-cards {
     padding-top: clamp(40px, 6vw, 72px);
   }
@@ -1490,7 +1543,8 @@
   .log-row:focus-visible,
   .email-copy__address:focus-visible,
   .contact-line__channels a:focus-visible,
-  .work-link:focus-visible {
+  .work-link:focus-visible,
+  .about-channels a:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
   }
@@ -1500,14 +1554,16 @@
   .home-more:focus-visible,
   .email-copy__address:focus-visible,
   .contact-line__channels a:focus-visible,
-  .work-link:focus-visible {
+  .work-link:focus-visible,
+  .about-channels a:focus-visible {
     border-radius: 6px;
   }
 
   /* 글 링크는 줄 높이(≈26px)가 누르는 자리라 좁은 화면에서 44px에 못 미친다 — 보이는 크기는 두고 누르는 자리만 넓힌다 */
   .home-more,
   .contact-line__channels a,
-  .work-link {
+  .work-link,
+  .about-channels a {
     display: inline-block;
     padding-block: 10px;
     margin-block: -10px;
