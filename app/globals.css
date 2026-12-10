@@ -1067,6 +1067,9 @@
   .work-shot--tall {
     width: min(320px, 100%);
   }
+  .work-text {
+    text-wrap: pretty;
+  }
   .work-stack {
     display: flex;
     flex-wrap: wrap;

@@ -13,10 +13,10 @@ export function WorkSections({ work, body }: { work: Work; body: ReactNode }) {
     <div className="home-sections">
       <Block title="무엇">{body}</Block>
       <Block title="왜">
-        <p>{work.why}</p>
+        <p className="work-text">{work.why}</p>
       </Block>
       <Block title="맡은 범위">
-        <p>{work.role}</p>
+        <p className="work-text">{work.role}</p>
       </Block>
       <Block title="화면">
         <WorkShots shots={work.shots} />
