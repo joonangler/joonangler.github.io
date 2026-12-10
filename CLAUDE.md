@@ -8,6 +8,7 @@ Next.js 16 (App Router, 정적 export) + React 19 + TypeScript + Tailwind 4 + MD
 - `npm run lint` · `npm run type-check`
 - `npm run test:run` — vitest 단위 테스트 (`npm run test:e2e`는 Playwright, CI에서 돌리지 않음)
 - `npm run build:production` — 정적 빌드(`out/`) + sitemap·RSS
+- `npm run test:e2e:static` — 운영 빌드에서만 뜻이 있는 e2e(`E2E_STATIC`을 적은 시험 파일)를 빌드 → 정적 서버 → 시험 → 내리기까지 한 명령으로. 건너뜀이 하나라도 있으면 실패. 3000번 포트가 비어 있어야 한다
 
 ## 글 작성 (`content/posts/**/*.mdx`)
 

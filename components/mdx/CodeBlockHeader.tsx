@@ -91,7 +91,7 @@ export function CodeBlockHeader({ code, language, title }: CodeBlockHeaderProps)
           'focus:outline-hidden focus:ring-2 focus:ring-ring focus:ring-offset-2 focus:ring-offset-background',
           {
             // idle 상태: 인터랙션 가능
-            'hover:bg-foreground/10 active:scale-95 cursor-pointer':
+            'hover:bg-lift active:scale-95 cursor-pointer':
               copyState === 'idle',
             // disabled 상태: 시각적으로 비활성화 표시
             'cursor-not-allowed opacity-75': copyState !== 'idle',

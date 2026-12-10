@@ -49,8 +49,8 @@ export async function generateMetadata({
 
   if (!post) {
     return {
-      title: '포스트를 찾을 수 없습니다',
-      description: '요청하신 포스트를 찾을 수 없습니다.',
+      title: '글을 찾을 수 없습니다',
+      description: '요청하신 글을 찾을 수 없습니다.',
       robots: {
         index: false,
         follow: false,

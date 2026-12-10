@@ -36,6 +36,17 @@ export const SERVICES_PAGE: {
 /** 서비스 목록 문안의 타입 — 시험이 원칙·하지 않는 일이 채워진 판을 만들 때도 같은 타입을 쓴다. */
 export type ServicesCopy = typeof SERVICES_PAGE
 
+/**
+ * 검색 화면의 대기 자리 안내. 스크립트를 끈 때, 받지 못한 때, 늦게 받는 때에 모두 거짓이 되지 않게 조건문으로 쓴다.
+ * 자리 문안 — 확정되면 provisional을 뗀다.
+ */
+export const SEARCH_PAGE: { scriptHelp: Copy } = {
+  scriptHelp: {
+    text: '검색 칸이 나오지 않으면 자바스크립트를 켜거나 새로 고쳐 보세요. 태그나 시리즈로도 글을 찾을 수 있습니다.',
+    provisional: true,
+  },
+}
+
 /** 작업 목록 띠. lead는 화면의 한 문장이자 메타 설명이다. 자리 문안 — 확정되면 provisional을 뗀다. */
 export const WORK_PAGE: { title: '작업'; lead: Copy } = {
   title: '작업',

@@ -19,7 +19,7 @@ export default function PostsError({
     <Container className="py-12">
       <div className="text-center">
         <h2 className="text-2xl font-bold text-foreground mb-4">
-          포스트를 불러오는 중 오류가 발생했습니다
+          글을 불러오는 중 오류가 발생했습니다
         </h2>
         <p className="text-muted-foreground mb-6">
           일시적인 문제일 수 있습니다. 다시 시도해 주세요.

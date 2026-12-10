@@ -76,3 +76,9 @@ export const SCROLL_SPY_ROOT_MARGIN = `-${HEADER_HEIGHT}px 0px -${HEADER_HEIGHT}
  * - 0: 요소가 조금이라도 보이면 즉시 활성화 (빠른 반응)
  */
 export const SCROLL_SPY_THRESHOLD = 0 as const
+
+/**
+ * 글 목록 한 쪽의 글 수
+ * - 대기 자리(정적 HTML)가 자르는 수와 쪽 나눔 부품이 나누는 수가 같은 값이어야 한다
+ */
+export const POSTS_PER_PAGE = 12 as const

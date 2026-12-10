@@ -5,11 +5,12 @@ import { useSearchParams } from 'next/navigation'
 import { type Post } from '@/types/post'
 import { PostList } from './PostList'
 import { Pagination } from '../ui/Pagination'
+import { POSTS_PER_PAGE } from '@/lib/constants'
 
 interface PostListWithPaginationProps {
   /** All posts to paginate through */
   allPosts: Post[]
-  /** Number of posts per page (default: 12) */
+  /** Number of posts per page (default: POSTS_PER_PAGE) */
   postsPerPage?: number
 }
 
@@ -17,11 +18,11 @@ interface PostListWithPaginationProps {
  * 페이지네이션이 포함된 포스트 목록 컴포넌트 (클라이언트 사이드)
  *
  * @example
- * <PostListWithPagination allPosts={posts} postsPerPage={12} />
+ * <PostListWithPagination allPosts={posts} postsPerPage={POSTS_PER_PAGE} />
  */
 export function PostListWithPagination({
   allPosts,
-  postsPerPage = 12,
+  postsPerPage = POSTS_PER_PAGE,
 }: PostListWithPaginationProps) {
   const searchParams = useSearchParams()
   const [currentPage, setCurrentPage] = useState(1)

@@ -3,7 +3,6 @@ import { cache } from 'react'
 import fs from 'fs'
 import path from 'path'
 import matter from 'gray-matter'
-import readingTime from 'reading-time'
 import remarkGfm from 'remark-gfm'
 import remarkMath from 'remark-math'
 import rehypePrettyCode from 'rehype-pretty-code'
@@ -12,6 +11,7 @@ import { type Element } from 'hast'
 import type { PluggableList } from 'unified'
 import { type Post, type PostFrontmatter } from '@/types/post'
 import { extractHeadings, buildTOCTree } from './toc'
+import { computeReadingTime } from './reading-time'
 import { SITE_CONFIG } from '@/lib/constants'
 import { draftsEnabled, getDraftsPath } from '@/lib/drafts'
 
@@ -207,9 +207,6 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
       return null
     }
 
-    // 읽기 시간 계산
-    const readingTimeResult = readingTime(content)
-
     // TOC 생성
     const headings = extractHeadings(content)
     const toc = buildTOCTree(headings)
@@ -223,12 +220,7 @@ export async function getPostBySlug(slug: string): Promise<Post | null> {
       modifiedDate: data.modifiedDate,
       tags: data.tags || [],
       content: content, // 원본 MDX 문자열 저장 (PostContent에서 MDXRemote로 렌더링)
-      readingTime: {
-        text: `읽는 데 ${Math.max(1, Math.ceil(readingTimeResult.minutes))}분`,
-        minutes: Math.ceil(readingTimeResult.minutes),
-        time: readingTimeResult.time,
-        words: readingTimeResult.words,
-      },
+      readingTime: computeReadingTime(content),
       series: data.series,
       seriesOrder: data.seriesOrder,
       seriesSlug,
@@ -339,8 +331,6 @@ export function getPostFrontmatter(slug: string): PostFrontmatter | null {
       return null
     }
 
-    const readingTimeResult = readingTime(content)
-
     return {
       title: data.title,
       description: data.description || '',
@@ -353,12 +343,7 @@ export function getPostFrontmatter(slug: string): PostFrontmatter | null {
       coverImage: data.coverImage,
       author: data.author,
       draft: data.draft || false,
-      readingTime: {
-        text: `읽는 데 ${Math.max(1, Math.ceil(readingTimeResult.minutes))}분`,
-        minutes: Math.ceil(readingTimeResult.minutes),
-        time: readingTimeResult.time,
-        words: readingTimeResult.words,
-      },
+      readingTime: computeReadingTime(content),
     }
   } catch (error) {
     console.error(`Error reading frontmatter for ${slug}:`, error)

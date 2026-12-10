@@ -52,7 +52,7 @@ export function RelatedPosts({ posts }: RelatedPostsProps) {
                   <div className="mb-2">
                     <Badge variant="secondary" className="text-xs">
                       {post.series}
-                      {post.seriesOrder && ` · Part ${post.seriesOrder}`}
+                      {post.seriesOrder && ` · ${post.seriesOrder}편`}
                     </Badge>
                   </div>
                 )}

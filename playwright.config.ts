@@ -42,7 +42,8 @@ export default defineConfig({
     },
   ],
 
-  webServer: {
+  // E2E_STATIC=1(npm run test:e2e:static)이면 운영 빌드를 띄우는 쪽이 3000번을 쥐고 있으므로 개발 서버를 띄우지 않는다
+  webServer: process.env.E2E_STATIC ? undefined : {
     command: 'npm run dev',
     url: 'http://localhost:3000',
     reuseExistingServer: !process.env.CI,

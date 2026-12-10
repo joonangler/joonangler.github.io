@@ -144,15 +144,17 @@ export function TableOfContents({
     return (
       <details
         className={cn(
-          'group rounded-lg border border-border bg-card',
+          'group rounded-2xl border border-border bg-card',
           className
         )}
       >
         <summary
           className={cn(
             'flex cursor-pointer items-center justify-between p-4',
+            // 머리 줄은 상자 모서리에 닿는다 — 닫히면 네 모서리 모두, 열리면 윗모서리만
+            'rounded-box-inner group-open:rounded-b-none',
             'text-sm font-semibold uppercase tracking-wide text-card-foreground',
-            'transition-colors hover:bg-foreground/10',
+            'transition-colors hover:bg-lift',
             'focus:outline-hidden focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background',
             'list-none [&::-webkit-details-marker]:hidden'
           )}
@@ -176,7 +178,8 @@ export function TableOfContents({
           </svg>
         </summary>
         <nav
-          className="px-4 pb-4"
+          // 좁은 화면에서 누르는 것은 44px 이상 — 링크 줄을 44px로 키운다(이웃 줄과 겹치지 않는다)
+          className="px-4 pb-4 [&_a]:flex [&_a]:min-h-11 [&_a]:items-center"
           aria-label="목차"
           role="navigation"
         >

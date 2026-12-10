@@ -40,7 +40,7 @@ export default async function TagsPage() {
     <Container className="py-12">
       {/* 헤더 */}
       <div className="mb-12 text-center">
-        <h1 className="mb-4 text-4xl font-bold text-foreground">태그</h1>
+        <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">태그</h1>
         <p className="text-lg text-muted-foreground">
           태그 {tags.length}개
         </p>

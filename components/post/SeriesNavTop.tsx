@@ -36,7 +36,7 @@ export function SeriesNavTop({ navigation }: SeriesNavProps) {
   const totalPosts = series.count
 
   return (
-    <div className="my-8 rounded-lg border border-border bg-card">
+    <div className="my-8 rounded-2xl border border-border bg-card">
       {/* 헤더 */}
       <div className="border-b border-border px-6 py-4">
         <div className="flex items-center justify-between">
@@ -63,7 +63,11 @@ export function SeriesNavTop({ navigation }: SeriesNavProps) {
       <div className="border-t border-border">
         <button
           onClick={() => setIsExpanded(!isExpanded)}
-          className="flex w-full items-center justify-between px-6 py-4 text-left transition-colors hover:bg-foreground/10"
+          className={cn(
+            'flex w-full items-center justify-between px-6 py-4 text-left transition-colors hover:bg-lift',
+            // 접혀 있으면 이 줄이 상자 바닥 모서리에 닿는다
+            !isExpanded && 'rounded-b-box-inner'
+          )}
           aria-expanded={isExpanded}
           aria-controls="series-posts-list"
         >
@@ -83,13 +87,13 @@ export function SeriesNavTop({ navigation }: SeriesNavProps) {
             id="series-posts-list"
             className="border-t border-border"
           >
-            <ul className="divide-y divide-border">
+            <ul className="divide-y divide-border [&>li:last-child>*]:rounded-b-box-inner">
               {series.posts.map((post) => {
                 const isCurrent = post.slug === current.slug
                 return (
                   <li key={post.slug}>
                     {isCurrent ? (
-                      <div className="flex items-center gap-4 bg-foreground/5 px-6 py-3">
+                      <div className="flex items-center gap-4 bg-reading px-6 py-3">
                         <span className="shrink-0 text-sm font-semibold text-foreground">
                           {post.seriesOrder || '?'}
                         </span>
@@ -107,7 +111,7 @@ export function SeriesNavTop({ navigation }: SeriesNavProps) {
                         href={`/posts/${post.slug}`}
                         className={cn(
                           'flex items-center gap-4 px-6 py-3 transition-colors',
-                          'hover:bg-foreground/10'
+                          'hover:bg-lift'
                         )}
                       >
                         <span className="shrink-0 text-sm font-medium text-muted-foreground">
