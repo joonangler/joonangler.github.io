@@ -28,7 +28,8 @@ export default function ServicesPage() {
       <PageBand title={SERVICES_PAGE.title} lead={leadText()} />
       {pending ? (
         <div className="home-sections">
-          <ContactLine text={SERVICES_PAGE.contactLine.text} />
+          {/* 띠 바로 아래라 첫 화면 안이다 — 스크롤 등장을 걸지 않는다(하이드레이션 전에 제목이 잘려 있지 않게) */}
+          <ContactLine text={SERVICES_PAGE.contactLine.text} reveal={false} />
         </div>
       ) : (
         <ServicesList services={getAllServices()} copy={SERVICES_PAGE} />

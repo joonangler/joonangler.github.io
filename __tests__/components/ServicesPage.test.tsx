@@ -117,10 +117,26 @@ describe('ServicesPage with no service', () => {
   it('describes the page with the pending line', () => {
     expect(generateMetadata().description).toBe(SERVICES_PAGE.pendingLead.text)
   })
+
+  // 띠 바로 아래라 첫 화면 안이다 — 스크롤 등장을 걸면 하이드레이션까지 제목이 잘리고 단추 줄이 투명하다(LCP·누르기)
+  it('draws the contact line without scroll reveal, since it is in the first screen', () => {
+    const { container } = render(<ServicesPage />)
+    const line = container.querySelector('.contact-line')!
+    expect(line.querySelector('h2')!.textContent).toBe(SERVICES_PAGE.contactLine.text)
+    expect(line.querySelectorAll('.reveal, .rise-in')).toHaveLength(0)
+  })
 })
 
 describe('ServicesPage while services exist', () => {
   it('describes the page with the list line', () => {
     expect(generateMetadata().description).toBe(SERVICES_PAGE.intro.text)
+  })
+
+  // 서비스가 있을 때의 문의 한 줄은 카드 아래라 첫 화면 밖이다 — 스크롤 등장이 그대로 있다(0건 판에서만 끈다)
+  it('keeps the scroll reveal on the contact line below the cards', () => {
+    const { container } = render(<ServicesPage />)
+    const line = container.querySelector('.contact-line')!
+    expect(line.querySelectorAll('h2.reveal')).toHaveLength(1)
+    expect(line.querySelectorAll('.rise-in')).toHaveLength(1)
   })
 })
