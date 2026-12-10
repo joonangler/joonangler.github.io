@@ -65,3 +65,55 @@ export const CONTACT_PAGE: {
   hints: ['증상 화면', '오류 메시지', '소스', '쓴 도구', '배포할 곳'],
   consult: '먼저 상담으로 할 일과 금액을 정합니다. 진행과 결제 방법은 상담에서 안내합니다.',
 }
+
+/** 소개 「하는 일」의 한 항목 — 굵은 첫 문장과 그 뒤. 화면에서 한 문단으로 잇는다. */
+export interface AboutRole {
+  lead: string
+  body: Copy
+}
+
+/**
+ * 소개(설계 §9, 확정 문안). 띠의 한 문장은 머리 문장, 메타 설명은 intro의 첫 문장.
+ * 「기록」은 두 판 — 공개 글이 한 편 이상이면 record, 없으면 recordUpcoming(lib/about.ts의 aboutRoles가 고른다).
+ */
+export const ABOUT_PAGE: {
+  title: '소개'
+  lead: string
+  intro: string[]
+  roles: Record<'make' | 'take' | 'record' | 'recordUpcoming', AboutRole>
+  ai: string
+  stack: string[]
+} = {
+  title: '소개',
+  lead: '혼자서, AI와 함께, 어디까지',
+  intro: [
+    'Joonangler는 웹과 앱을 만들어 내놓고 운영하는 한 사람의 이름입니다.',
+    '혼자 일하지만 혼자 만들지는 않습니다. AI와 함께 만들면 한 사람이 어디까지 갈 수 있는지, 직접 만들어 보며 답을 찾고 있습니다.',
+  ],
+  roles: {
+    make: {
+      lead: '만들어 운영합니다.',
+      body: {
+        text: '생각한 것을 서비스로 만들어 내놓고, 내놓은 뒤에도 직접 운영합니다. 지금 운영 중인 것은 수온 지도 서비스 온도비치입니다.',
+      },
+    },
+    // 서비스 내용이라 다른 작업에서 바뀔 수 있다
+    take: {
+      lead: '일을 맡습니다.',
+      body: {
+        text: '홈페이지를 새로 만들고, 운영 중인 홈페이지의 수정 · 오류 해결 · 유지보수를 맡습니다.',
+        provisional: true,
+      },
+    },
+    record: {
+      lead: '기록합니다.',
+      body: { text: '만들고 운영하며 겪은 것을 글로 남깁니다. 잘된 것과 안 된 것을 함께 적습니다.' },
+    },
+    recordUpcoming: {
+      lead: '기록하려 합니다.',
+      body: { text: '만들고 운영하며 겪은 것을 글로 남기려 합니다. 잘된 것과 안 된 것을 함께 적겠습니다.' },
+    },
+  },
+  ai: '코드 작성에는 AI 코딩 도구(Claude Code)를 씁니다. 일을 나눠 맡는 AI 에이전트 여럿과 한 팀처럼 일하고, 무엇을 맡길지 정하고, 결과를 검토하고, 내보낼지 판단하는 것은 제가 합니다.',
+  stack: ['Next.js', 'React', 'TypeScript', 'Tailwind CSS', 'MapLibre', 'PostgreSQL(PostGIS)'],
+}
