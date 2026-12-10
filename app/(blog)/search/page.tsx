@@ -12,10 +12,10 @@ import { SEARCH_PAGE } from '@/content/site'
  */
 export const metadata: Metadata = {
   title: '검색',
-  description: '블로그 포스트를 검색합니다. 제목, 설명, 태그, 시리즈에서 검색할 수 있습니다.',
+  description: '블로그 글을 검색합니다. 제목, 설명, 태그, 시리즈에서 검색할 수 있습니다.',
   openGraph: {
     title: '검색',
-    description: '블로그 포스트 검색',
+    description: '블로그 글 검색',
   },
   robots: {
     index: false, // Don't index search results pages

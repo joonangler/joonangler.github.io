@@ -34,3 +34,18 @@ export function scanHits(dirs: string[], ext: RegExp, pattern: RegExp): string[]
       .map((l) => `${f}:${l.no}`)
   )
 }
+
+/** 주석(블록·JSX·줄)을 공백으로 지운 소스. 줄 번호가 어긋나지 않게 지운 자리의 줄바꿈은 남긴다. */
+export function stripComments(source: string): string {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, (m) => m.replace(/[^\n]/g, ' '))
+    .replace(/(^|[\s;{}(,])\/\/.*$/gm, (_, lead) => lead)
+}
+
+/** 주석을 뺀 코드에서 정규식에 걸리는 줄을 `파일:줄` 목록으로 돌려준다 */
+export function scanCodeHits(dirs: string[], ext: RegExp, pattern: RegExp): string[] {
+  return sourceFiles(dirs, ext).flatMap((f) => {
+    const code = stripComments(fs.readFileSync(path.join(ROOT, f), 'utf8')).split('\n')
+    return code.flatMap((text, i) => (pattern.test(text) ? [`${f}:${i + 1}`] : []))
+  })
+}

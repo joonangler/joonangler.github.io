@@ -37,7 +37,7 @@ export async function generateMetadata({
 
   return getPageMetadata({
     title: `${decodedTag} 태그`,
-    description: `${decodedTag} 태그가 달린 모든 포스트`,
+    description: `${decodedTag} 태그가 달린 모든 글`,
     path: `/tags/${tag}`,
   })
 }
@@ -61,11 +61,11 @@ export default async function TagPage({ params }: TagPageProps) {
           </Badge>
         </div>
         <p className="text-lg text-muted-foreground">
-          총 {posts.length}개의 포스트
+          총 {posts.length}편의 글
         </p>
       </div>
 
-      <PostList posts={posts} emptyMessage={`"${decodedTag}" 태그가 달린 포스트가 없습니다.`} />
+      <PostList posts={posts} emptyMessage={`"${decodedTag}" 태그가 달린 글이 없습니다.`} />
     </Container>
   )
 }
