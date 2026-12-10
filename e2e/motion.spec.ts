@@ -39,6 +39,16 @@ test.describe('reduced motion', () => {
     }
   })
 
+  // 서비스가 0건인 「준비 중」 쪽도 같은 띠 — 멈춤과 움직임을 짝으로 잰다(멈춤만 재면 캔버스가 아무것도 안 그려도 통과한다)
+  test('the services list band canvas stands still', async ({ page }) => {
+    await page.goto('/services/')
+    await page.waitForTimeout(800)
+    const a = await page.locator('canvas').first().screenshot()
+    await page.waitForTimeout(1000)
+    const b = await page.locator('canvas').first().screenshot()
+    expect(a.equals(b)).toBe(true)
+  })
+
   test('the about band canvas stands still', async ({ page }) => {
     await page.goto('/about/')
     await page.waitForTimeout(800)
@@ -73,6 +83,14 @@ test('without reduced motion the canvas moves', async ({ page }) => {
 
 test('without reduced motion the work list band canvas moves', async ({ page }) => {
   await page.goto('/work/')
+  await page.waitForTimeout(800)
+  const a = await page.locator('canvas').first().screenshot()
+  await page.waitForTimeout(1000)
+  expect(a.equals(await page.locator('canvas').first().screenshot())).toBe(false)
+})
+
+test('without reduced motion the services list band canvas moves', async ({ page }) => {
+  await page.goto('/services/')
   await page.waitForTimeout(800)
   const a = await page.locator('canvas').first().screenshot()
   await page.waitForTimeout(1000)

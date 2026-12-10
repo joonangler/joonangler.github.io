@@ -16,10 +16,12 @@ interface ServicePageProps {
 // generateStaticParams에서 반환되지 않은 경로는 404
 export const dynamicParams = false
 
-/** 서비스가 0개면 빌드를 멈춘다 — 글처럼 자리채움 경로를 두지 않는다. 서비스가 없는 사이트는 공개하지 않는다. */
+const PLACEHOLDER_SLUG = '__placeholder__'
+
+/** 서비스가 0개면 블로그처럼 자리채움 경로 하나(404)를 내보낸다 — 정적 export는 빈 목록을 받지 않는다. */
 export async function generateStaticParams() {
   const services = getAllServices()
-  if (services.length === 0) throw new Error('content/services에 서비스가 하나도 없다')
+  if (services.length === 0) return [{ slug: PLACEHOLDER_SLUG }]
   return services.map(({ slug }) => ({ slug }))
 }
 

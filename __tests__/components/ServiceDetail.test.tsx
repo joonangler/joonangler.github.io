@@ -115,10 +115,12 @@ describe('page', () => {
   it('builds a page per fixture service', async () => {
     expect(await generateStaticParams()).toEqual([{ slug: 'alpha' }, { slug: 'beta' }])
   })
-  it('stops the build when there is no service at all', async () => {
+  it('exports one placeholder path when there is no service (static export needs one route)', async () => {
     vi.stubEnv('SERVICES_DIR', emptyDir('no-services-'))
-    await expect(generateStaticParams()).rejects.toThrow('content/services에 서비스가 하나도 없다')
+    expect(await generateStaticParams()).toEqual([{ slug: '__placeholder__' }])
   })
+  // 자리채움의 noindex는 단위 시험으로 지키지 않는다: 출력의 noindex는 generateMetadata가 아니라
+  // app/not-found.tsx의 메타와 Next가 404에 넣는 값에서 온다. 가드는 운영 빌드 HTML grep이다
   it('takes title and description from the service', async () => {
     const meta = await generateMetadata({ params: Promise.resolve({ slug: 'alpha' }) })
     expect(meta.title).toBe('알파 서비스')

@@ -124,6 +124,14 @@ export function getAllServices(): Service[] {
     .sort((a, b) => a.order - b.order || a.slug.localeCompare(b.slug))
 }
 
+/**
+ * 서비스가 하나도 없는 「준비 중」인가 — 따로 두는 값이 아니라 자료의 건수로 가른다(글이 없을 때의 「기록」과 같은 방식).
+ * 서비스 목록의 띠 문장·본문·메타 설명이 이 판정 하나를 함께 부른다.
+ */
+export function servicesPending(): boolean {
+  return getAllServices().length === 0
+}
+
 export function getServiceBySlug(slug: string): Service | null {
   return getAllServices().find((s) => s.slug === slug) ?? null
 }

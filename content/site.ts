@@ -17,36 +17,24 @@ export const HOME_HERO: { lines: string[][]; sub: string } = {
 export const SERVICES_PAGE: {
   title: '서비스'
   intro: Copy
+  pendingLead: Copy
   principles: { title: string; body: Copy }[]
   notDone: string[]
   contactLine: Copy
 } = {
   title: '서비스',
-  intro: { text: '맡는 일과 가격, 일하는 방식입니다.', provisional: true },
-  principles: [
-    {
-      title: '결제 전에 진단',
-      body: { text: '증상 화면과 오류 메시지, 소스를 먼저 봅니다.', provisional: true },
-    },
-    {
-      title: '범위와 금액은 글로',
-      body: { text: '범위와 금액을 먼저 글로 알려 드립니다.', provisional: true },
-    },
-    {
-      title: '복사본에서 작업',
-      body: { text: '운영 중인 데이터와 결제 기능은 승인 없이 손대지 않습니다.', provisional: true },
-    },
-    {
-      title: '문서와 권한 반납',
-      body: {
-        text: '어디를 왜 바꿨는지 문서로 드리고, 공유받은 키와 비밀번호는 작업 뒤 새로 발급하시기를 권합니다.',
-        provisional: true,
-      },
-    },
-  ],
-  notDone: ['소스를 받을 수 없는 서비스의 수정', '허락 없는 접근'],
+  // 서비스가 있을 때의 목록 머리 문장
+  intro: { text: '맡는 일과 가격, 일하는 방식입니다.' },
+  // 서비스가 0건일 때의 머리 문장 — 화면의 한 문장이자 메타 설명이다. 자리 문안 — 확정되면 provisional을 뗀다.
+  pendingLead: { text: '서비스를 준비하고 있습니다.', provisional: true },
+  // 서비스 파일을 더할 때 그 서비스의 진행 방식과 범위에서 쓴다. 비어 있는 동안은 그 구역을 그리지 않는다.
+  principles: [],
+  notDone: [],
   contactLine: { text: '하려는 일이 있으면 문의로 알려 주세요', provisional: true },
 }
+
+/** 서비스 목록 문안의 타입 — 시험이 원칙·하지 않는 일이 채워진 판을 만들 때도 같은 타입을 쓴다. */
+export type ServicesCopy = typeof SERVICES_PAGE
 
 /** 작업 목록 띠. lead는 화면의 한 문장이자 메타 설명이다. 허브 초안, 사용자 확인 전(확정되면 provisional을 뗀다). */
 export const WORK_PAGE: { title: '작업'; lead: Copy } = {
@@ -74,13 +62,13 @@ export interface AboutRole {
 
 /**
  * 소개(설계 §9, 확정 문안). 띠의 한 문장은 머리 문장, 메타 설명은 intro의 첫 문장.
- * 「기록」은 두 판 — 공개 글이 한 편 이상이면 record, 없으면 recordUpcoming(lib/about.ts의 aboutRoles가 고른다).
+ * 「기록」과 「일을 맡습니다」는 두 판 — 공개 글이 한 편 이상이면 record, 없으면 recordUpcoming · 서비스가 하나 이상이면 take, 없으면 takeUpcoming(lib/about.ts의 aboutRoles가 고른다).
  */
 export const ABOUT_PAGE: {
   title: '소개'
   lead: string
   intro: string[]
-  roles: Record<'make' | 'take' | 'record' | 'recordUpcoming', AboutRole>
+  roles: Record<'make' | 'take' | 'takeUpcoming' | 'record' | 'recordUpcoming', AboutRole>
   ai: string
   stack: string[]
 } = {
@@ -97,11 +85,18 @@ export const ABOUT_PAGE: {
         text: '생각한 것을 서비스로 만들어 내놓고, 내놓은 뒤에도 직접 운영합니다. 지금 운영 중인 것은 수온 지도 서비스 온도비치입니다.',
       },
     },
-    // 서비스 내용이라 다른 작업에서 바뀔 수 있다
+    // 서비스가 있을 때의 판 — 서비스 내용이 정해지면 다시 맞는지 본다
     take: {
       lead: '일을 맡습니다.',
       body: {
         text: '홈페이지를 새로 만들고, 운영 중인 홈페이지의 수정 · 오류 해결 · 유지보수를 맡습니다.',
+      },
+    },
+    // 서비스가 0건일 때의 판. 자리 문안 — 확정되면 provisional을 뗀다(lead도 함께 본다).
+    takeUpcoming: {
+      lead: '일을 맡으려 합니다.',
+      body: {
+        text: '홈페이지를 새로 만드는 일과, 운영 중인 홈페이지의 수정 · 오류 해결 · 유지보수를 준비하고 있습니다.',
         provisional: true,
       },
     },

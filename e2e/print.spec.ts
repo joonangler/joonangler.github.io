@@ -1,7 +1,8 @@
 import { test, expect } from '@playwright/test'
+import { servicePaths } from './helpers/services'
 
 // 인쇄할 때는 스크롤 등장으로 숨긴 구역이 모두 보여야 한다. 숨김은 바깥 래퍼가 쥐므로 조상 곱으로 잰다.
-for (const path of ['/', '/services/', '/services/web-app-fix/']) {
+for (const path of ['/', ...servicePaths()]) {
   test(`${path}: nothing in main is hidden when printing`, async ({ page }) => {
     await page.goto(path)
     await expect(page.locator('html')).toHaveClass(/\bjs\b/)
