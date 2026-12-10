@@ -25,9 +25,9 @@ export const SERVICES_PAGE: {
   title: '서비스',
   // 서비스가 있을 때의 목록 머리 문장
   intro: { text: '맡는 일과 가격, 일하는 방식입니다.' },
-  // 서비스가 0건일 때의 머리 문장 — 화면의 한 문장이자 메타 설명이다. 허브 초안, 사용자 확인 전(확정되면 provisional을 뗀다).
+  // 서비스가 0건일 때의 머리 문장 — 화면의 한 문장이자 메타 설명이다. 자리 문안 — 확정되면 provisional을 뗀다.
   pendingLead: { text: '서비스를 준비하고 있습니다.', provisional: true },
-  // 실제 서비스가 정해지면 서비스의 진행 방식과 범위에서 다시 쓴다. 비어 있는 동안은 그 구역을 그리지 않는다.
+  // 서비스 파일을 더할 때 그 서비스의 진행 방식과 범위에서 쓴다. 비어 있는 동안은 그 구역을 그리지 않는다.
   principles: [],
   notDone: [],
   contactLine: { text: '하려는 일이 있으면 문의로 알려 주세요', provisional: true },
@@ -92,7 +92,7 @@ export const ABOUT_PAGE: {
         text: '홈페이지를 새로 만들고, 운영 중인 홈페이지의 수정 · 오류 해결 · 유지보수를 맡습니다.',
       },
     },
-    // 서비스가 0건일 때의 판. 허브 초안, 사용자 확인 전(확정되면 provisional을 뗀다).
+    // 서비스가 0건일 때의 판. 자리 문안 — 확정되면 provisional을 뗀다(lead도 함께 본다).
     takeUpcoming: {
       lead: '일을 맡으려 합니다.',
       body: {
