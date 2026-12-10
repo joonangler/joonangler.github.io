@@ -1,0 +1,267 @@
+import { test, expect, type Page, type Route } from '@playwright/test'
+import { servicePaths } from './helpers/services'
+import { BLOG_PAGES } from './helpers/blog-pages'
+
+/**
+ * 좁은 화면에서 내비의 탭 상자가 본문을 덮지 않는다 — 스크립트가 꺼져 있을 때와 화면 코드가 늦게 설 때.
+ * 접고 여는 일은 「메뉴」 단추의 popovertarget이 스크립트 없이 한다.
+ * 운영 빌드(`npm run test:e2e:static`)에서도 도는 시험이다 — 개발 서버와 운영 정적 HTML이 같은 결과를 내야 한다.
+ */
+
+const PATHS = [...new Set(['/', ...servicePaths(), '/work/', '/work/ondobeach/', '/work/homepage/', '/about/', '/contact/', '/posts/', ...BLOG_PAGES])]
+const ALL_WIDTHS = [320, 390, 768, 1024, 1440]
+const NARROW_WIDTHS = [320, 390, 768] // 860px 아래
+const TABS = ['서비스', '작업', '블로그', '소개', '문의']
+const GUARD_MS = 3000 // lib/js-guard.ts
+const BUNDLES = /\/_next\/static\/.*\.js(\?.*)?$/
+
+const tabs = (page: Page) => page.locator('#site-nav-tabs')
+const menuButton = (page: Page) => page.getByRole('navigation', { name: '사이트' }).getByRole('button', { name: '메뉴' })
+
+/** 본문 첫 제목의 상자와 겹치는 내비 상자(이름·단추·탭 상자·탭)의 목록. 크기가 0인 상자는 겹침이 아니다. */
+async function navBoxesOverFirstHeading(page: Page) {
+  return page.evaluate(() => {
+    const h1 = document.querySelector('main h1')
+    if (!h1) return { error: 'main h1 없음', over: [] as string[], navBoxes: 0 }
+    const h = h1.getBoundingClientRect()
+    const boxes = [...document.querySelectorAll<HTMLElement>('.site-nav, .site-nav *')]
+      .map((el) => ({ name: `${el.tagName.toLowerCase()}.${el.className}`, r: el.getBoundingClientRect() }))
+      .filter(({ r }) => r.width > 0 && r.height > 0)
+    const over = boxes
+      .filter(({ r }) => r.left < h.right && r.right > h.left && r.top < h.bottom && r.bottom > h.top)
+      .map(({ name, r }) => `${name} ${Math.round(r.top)}–${Math.round(r.bottom)}`)
+    return { error: h.width * h.height > 0 ? '' : '첫 제목 상자가 비었다', over, navBoxes: boxes.length }
+  })
+}
+
+async function expectNoOverlap(page: Page) {
+  const { error, over, navBoxes } = await navBoxesOverFirstHeading(page)
+  expect(error).toBe('')
+  expect(navBoxes).toBeGreaterThanOrEqual(2) // 양성 대조: 내비 상자를 실제로 쟀다(이름·단추 또는 탭)
+  expect(over).toEqual([])
+}
+
+async function expectFiveTabsAfterOpening(page: Page) {
+  await menuButton(page).click()
+  await expect(tabs(page)).toBeVisible()
+  for (const name of TABS) {
+    await expect(tabs(page).getByRole('link', { name, exact: true })).toBeVisible()
+  }
+}
+
+test.describe('without javascript', () => {
+  test.use({ javaScriptEnabled: false })
+  for (const width of ALL_WIDTHS) {
+    for (const path of PATHS) {
+      test(`${width}px ${path}: the first heading is not covered by any nav box`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 })
+        await page.goto(path)
+        await expectNoOverlap(page)
+      })
+    }
+  }
+
+  test('390px: the menu button opens the tabs and all five are reachable', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await page.goto('/')
+    await expect(tabs(page)).toBeHidden()
+    await expectFiveTabsAfterOpening(page)
+    await menuButton(page).click() // 단추로 다시 닫힌다
+    await expect(tabs(page)).toBeHidden()
+  })
+})
+
+test.describe('menu button and tab box, without javascript', () => {
+  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+
+  test('keyboard: Enter opens, Tab reaches the first tab, Escape closes and returns focus to the button', async ({ page }) => {
+    await page.goto('/')
+    await menuButton(page).focus()
+    await page.keyboard.press('Enter')
+    await expect(tabs(page)).toBeVisible()
+    await page.keyboard.press('Tab')
+    await expect(tabs(page).getByRole('link', { name: '서비스', exact: true })).toBeFocused()
+    await page.keyboard.press('Escape')
+    await expect(tabs(page)).toBeHidden()
+    await expect(menuButton(page)).toBeFocused()
+  })
+
+  test('the menu button is pressable over at least 44px, and the open box sits 8px under the pill', async ({ page }) => {
+    await page.goto('/')
+    // 보이는 단추는 40px이고 ::after가 위아래로 2px씩 눌리는 자리를 넓힌다 — 그 자리를 실제로 눌러 본다
+    const hit = await menuButton(page).evaluate((btn) => {
+      const r = btn.getBoundingClientRect()
+      const cx = r.left + r.width / 2
+      const at = (y: number) => document.elementFromPoint(cx, y)?.closest('button') === btn
+      return { above: at(r.top - 1.5), below: at(r.bottom + 1.5), farAbove: at(r.top - 3), height: r.height }
+    })
+    expect(hit.height + 4).toBeGreaterThanOrEqual(44)
+    expect(hit.above && hit.below).toBe(true)
+    expect(hit.farAbove).toBe(false) // 양성 대조: 눌리는 자리가 무한정 넓지 않다
+    await menuButton(page).click()
+    const gap = await page.evaluate(() => {
+      const nav = document.querySelector('.site-nav')!.getBoundingClientRect()
+      const box = document.getElementById('site-nav-tabs')!.getBoundingClientRect()
+      return { gap: box.top - nav.bottom, left: box.left - nav.left, right: nav.right - box.right }
+    })
+    expect(gap).toEqual({ gap: 8, left: 0, right: 0 })
+  })
+})
+
+test.describe('late hydration (bundles held past the guard)', () => {
+  /** 번들 요청을 붙잡아 두었다가 release()로 놓아 준다. 놓은 뒤의 요청은 그대로 통과. */
+  async function holdBundles(page: Page) {
+    const held: Route[] = []
+    let released = false
+    await page.route(BUNDLES, (route) => (released ? route.continue() : void held.push(route)))
+    return async () => {
+      released = true
+      await Promise.all(held.map((r) => r.continue()))
+    }
+  }
+  /** 안전 장치가 js 클래스를 뗀 뒤 — 화면 코드는 아직 안 섰다. */
+  async function waitUntilGuardFired(page: Page) {
+    await page.waitForFunction(() => !document.documentElement.classList.contains('js'), undefined, { timeout: GUARD_MS + 3000 })
+    expect(await page.evaluate(() => (window as unknown as { __hydrated?: boolean }).__hydrated)).toBeFalsy()
+  }
+
+  for (const width of NARROW_WIDTHS) {
+    for (const path of PATHS) {
+      test(`${width}px ${path}: after the guard fired the first heading is not covered by any nav box`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 })
+        const release = await holdBundles(page)
+        await page.goto(path, { waitUntil: 'domcontentloaded' })
+        await waitUntilGuardFired(page)
+        await expectNoOverlap(page)
+        await release()
+      })
+    }
+  }
+
+  test('390px: folded, opens by the button, and still works the same once the code arrives', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    const release = await holdBundles(page)
+    await page.goto('/', { waitUntil: 'domcontentloaded' })
+    await waitUntilGuardFired(page)
+    await expect(tabs(page)).toBeHidden()
+    await expectFiveTabsAfterOpening(page)
+    await menuButton(page).click()
+    await expect(tabs(page)).toBeHidden()
+
+    await release()
+    await page.waitForFunction(() => (window as unknown as { __hydrated?: boolean }).__hydrated === true)
+    // 늦게 선 뒤에도 접혀 있고, 누르면 열리며, 탭을 눌러 옮겨 가면 닫혀 있다
+    await expect(tabs(page)).toBeHidden()
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false')
+    await menuButton(page).click()
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true')
+    await expect(tabs(page)).toBeVisible()
+    await tabs(page).getByRole('link', { name: '소개', exact: true }).click()
+    await expect(page).toHaveURL(/\/about\/$/)
+    await expect(tabs(page)).toBeHidden()
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false')
+  })
+})
+
+test.describe('browser that does not know popover', () => {
+  test.use({ javaScriptEnabled: false })
+
+  // 이 환경에는 popover를 끄는 방법이 없다 — 스타일시트의 `:popover-open`을 없는 선택자로 바꿔 내려 보내면
+  // `@supports selector(:popover-open)`가 거짓이 되어, 모르는 브라우저와 같은 CSS 경로를 탄다.
+  const withoutPopoverSupport = (page: Page) =>
+    page.route(/\/_next\/static\/.*\.css(\?.*)?$/, async (route) => {
+      const res = await route.fetch()
+      const css = await res.text()
+      expect(css).toContain(':popover-open') // 양성 대조: 바꿀 자리가 실제로 있었다
+      await route.fulfill({ response: res, body: css.replaceAll(':popover-open', ':no-such-pseudo-class') })
+    })
+
+  for (const width of NARROW_WIDTHS) {
+    for (const path of PATHS) {
+      test(`${width}px ${path}: the nav sits in the flow and the first heading is not covered`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 })
+        await withoutPopoverSupport(page)
+        await page.goto(path)
+        await expectNoOverlap(page)
+      })
+    }
+  }
+
+  test('390px: all five tabs show without any button, pushing the content down instead of floating over it', async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 })
+    await withoutPopoverSupport(page)
+    await page.goto('/about/')
+    await expect(menuButton(page)).toBeHidden() // 눌러도 아무 일이 없는 단추는 보이지 않는다
+    for (const name of TABS) {
+      await expect(tabs(page).getByRole('link', { name, exact: true })).toBeVisible()
+    }
+    expect(await page.locator('.site-nav').evaluate((el) => getComputedStyle(el).position)).not.toBe('fixed')
+    const { navBottom, h1Top } = await page.evaluate(() => ({
+      navBottom: document.querySelector('.site-nav')!.getBoundingClientRect().bottom,
+      h1Top: document.querySelector('main h1')!.getBoundingClientRect().top,
+    }))
+    expect(h1Top).toBeGreaterThanOrEqual(navBottom)
+  })
+})
+
+test.describe('with javascript', () => {
+  test.use({ viewport: { width: 390, height: 844 } })
+
+  // 처음 그릴 때 탭이 펼쳐졌다 접히는 깜빡임: 문서가 시작될 때부터 매 프레임 탭 상자의 크기를 잰다.
+  test('the tab box is never painted open on the first load', async ({ page }) => {
+    await page.addInitScript(() => {
+      const w = window as unknown as { __navFrames: number; __navOpenFrames: number; __navSeen: boolean }
+      w.__navFrames = 0
+      w.__navOpenFrames = 0
+      w.__navSeen = false
+      const tick = () => {
+        const el = document.getElementById('site-nav-tabs')
+        if (el) {
+          w.__navSeen = true
+          w.__navFrames++
+          const r = el.getBoundingClientRect()
+          if (r.width > 0 && r.height > 0) w.__navOpenFrames++
+        }
+        requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+    await page.waitForTimeout(500)
+    const { frames, open, seen } = await page.evaluate(() => {
+      const w = window as unknown as { __navFrames: number; __navOpenFrames: number; __navSeen: boolean }
+      return { frames: w.__navFrames, open: w.__navOpenFrames, seen: w.__navSeen }
+    })
+    expect(seen).toBe(true) // 양성 대조: 탭 상자를 실제로 쟀다
+    expect(frames).toBeGreaterThan(5)
+    expect(open).toBe(0)
+  })
+
+  // 좁은 화면에서 열어 둔 채 폭이 넓어지면(휴대폰 가로 전환) 열린 popover는 최상층 absolute로 뷰포트 모서리에 떨어진다 — 닫아야 한다.
+  test('an open menu is closed when the screen grows past the narrow layout, and the tabs are back on the nav row', async ({ page }) => {
+    await page.goto('/')
+    await page.waitForLoadState('networkidle')
+    await menuButton(page).click()
+    await expect(tabs(page)).toBeVisible()
+    await page.setViewportSize({ width: 1100, height: 800 })
+    await expect.poll(() => tabs(page).evaluate((el) => el.matches(':popover-open'))).toBe(false)
+    const rows = await page.evaluate(() => {
+      const nav = document.querySelector('.site-nav')!.getBoundingClientRect()
+      const links = [...document.querySelectorAll('#site-nav-tabs a')].map((a) => a.getBoundingClientRect())
+      return { inside: links.every((r) => r.top >= nav.top && r.bottom <= nav.bottom && r.left >= nav.left && r.right <= nav.right), n: links.length }
+    })
+    expect(rows).toEqual({ inside: true, n: 5 })
+  })
+
+  test('opening the menu and following a tab leaves it closed on the next screen', async ({ page }) => {
+    await page.goto('/')
+    await page.waitForLoadState('networkidle') // 하이드레이션 전에는 탭을 눌러도 닫는 코드가 없다
+    await menuButton(page).click()
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true')
+    await tabs(page).getByRole('link', { name: '작업', exact: true }).click()
+    await expect(page).toHaveURL(/\/work\/$/)
+    await expect(tabs(page)).toBeHidden()
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false')
+  })
+})

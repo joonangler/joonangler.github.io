@@ -7,8 +7,10 @@ const tabs = (page: import('@playwright/test').Page) => page.locator('#site-nav-
 test.describe('without javascript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
 
-  test('every ready tab is reachable on a narrow screen', async ({ page }) => {
+  // 좁은 화면에서는 탭이 접혀 있고, 「메뉴」 단추(popovertarget)가 스크립트 없이 연다 — 열어서 닿는 것도 닿는 것이다.
+  test('every ready tab is reachable on a narrow screen by opening the menu', async ({ page }) => {
     await page.goto('/')
+    await page.getByRole('navigation', { name: '사이트' }).getByRole('button', { name: '메뉴' }).click()
     for (const name of ['서비스', '작업', '블로그', '소개', '문의']) {
       await expect(tabs(page).getByRole('link', { name, exact: true })).toBeVisible()
     }
