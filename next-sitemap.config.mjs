@@ -25,6 +25,8 @@ const config = {
     '/posts/__placeholder__*',
     '/series/__placeholder__*',
     '/tags/__placeholder__*',
+    // 서비스가 0개일 때 같은 용도의 자리채움 경로
+    '/services/__placeholder__*',
   ],
   changefreq: 'weekly',
   priority: 0.7,

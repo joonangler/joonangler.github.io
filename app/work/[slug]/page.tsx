@@ -15,7 +15,7 @@ interface WorkPageProps {
 // generateStaticParams에서 반환되지 않은 경로는 404
 export const dynamicParams = false
 
-/** 작업이 0개면 빌드를 멈춘다 — 서비스와 같은 까닭으로 자리채움 경로를 두지 않는다. */
+/** 작업이 0개면 빌드를 멈춘다 — 작업이 없는 사이트는 공개하지 않으므로 자리채움 경로를 두지 않는다. */
 export async function generateStaticParams() {
   const works = getAllWork()
   if (works.length === 0) throw new Error('content/work에 작업이 하나도 없다')
