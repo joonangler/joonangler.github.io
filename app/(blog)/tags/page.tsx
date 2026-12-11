@@ -4,7 +4,6 @@ import { getAllTags, getTagCloud } from '@/lib/tags'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { BlogHead } from '@/components/blog/BlogHead'
-import { EmptyState } from '@/components/ui/EmptyState'
 import { TagCloud } from '@/components/ui/TagCloud'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yourblog.com'
@@ -31,7 +30,7 @@ export default async function TagsPage() {
   if (tags.length === 0) {
     return (
       <div className="site-wrap py-12">
-        <EmptyState message="아직 태그가 없습니다" />
+        <BlogHead title="태그" lead="아직 태그가 없습니다" />
       </div>
     )
   }

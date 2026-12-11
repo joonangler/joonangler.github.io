@@ -7,6 +7,9 @@ interface PostListProps {
   emptyMessage?: string
 }
 
+/** 글이 하나도 없을 때의 문장 — 글 목록 화면의 빈 화면과 쪽 나눔이 범위를 넘을 때가 같은 문장을 쓴다 */
+export const EMPTY_POSTS_MESSAGE = '아직 올린 글이 없습니다'
+
 /**
  * Post list component for displaying posts in a grid
  *
@@ -15,7 +18,7 @@ interface PostListProps {
  */
 export function PostList({
   posts,
-  emptyMessage = '아직 올린 글이 없습니다',
+  emptyMessage = EMPTY_POSTS_MESSAGE,
 }: PostListProps) {
   if (posts.length === 0) {
     return <EmptyState message={emptyMessage} />

@@ -1,6 +1,5 @@
 import { type Metadata } from 'next'
 import { getAllSeries, isSeriesCompleted } from '@/lib/series'
-import { EmptyState } from '@/components/ui/EmptyState'
 import { SeriesCard } from '@/components/series/SeriesCard'
 import { BlogHead } from '@/components/blog/BlogHead'
 
@@ -25,7 +24,7 @@ export default async function SeriesPage() {
   if (allSeries.length === 0) {
     return (
       <div className="site-wrap py-12">
-        <EmptyState message="아직 시리즈가 없습니다" />
+        <BlogHead title="시리즈" lead="아직 시리즈가 없습니다" />
       </div>
     )
   }
