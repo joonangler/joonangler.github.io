@@ -1512,8 +1512,9 @@
 
 /* ===== 문의 (설계 §10) ===== */
 @layer components {
+  /* 띠가 없는 화면이라 작업 목록 · 소개와 같은 값이다(.page-clear 112px 아래 첫 내용의 자리) */
   .contact-main {
-    padding-top: clamp(48px, 7vw, 88px);
+    padding-top: clamp(40px, 6vw, 72px);
   }
   .email-copy {
     display: flex;

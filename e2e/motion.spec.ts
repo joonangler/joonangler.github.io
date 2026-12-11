@@ -12,15 +12,7 @@ test.describe('reduced motion', () => {
     expect(a.equals(b)).toBe(true)
   })
 
-  // 점 배경이 남은 띠: 문의와 작업 사례. 작업 목록 · 서비스 준비 중 · 소개는 띠를 없애 캔버스가 없다
-  test('the contact band canvas stands still', async ({ page }) => {
-    await page.goto('/contact/')
-    await page.waitForTimeout(800)
-    const a = await page.locator('canvas').first().screenshot()
-    await page.waitForTimeout(1000)
-    const b = await page.locator('canvas').first().screenshot()
-    expect(a.equals(b)).toBe(true)
-  })
+  // 점 배경이 남은 띠는 작업 사례뿐이다(멈춤 시험은 아래). 작업 목록 · 서비스 준비 중 · 소개 · 문의는 띠를 없애 캔버스가 없다
 
   // 스크롤 등장은 움직임 없이 또렷해지기만 한다 — 위로 떠오르는 transform도, 열리는 clip-path 전환도 없다.
   test('scroll reveals on a work case do not move', async ({ page }) => {
@@ -67,14 +59,6 @@ test.describe('reduced motion', () => {
 
 test('without reduced motion the canvas moves', async ({ page }) => {
   await page.goto('/')
-  await page.waitForTimeout(800)
-  const a = await page.locator('canvas').first().screenshot()
-  await page.waitForTimeout(1000)
-  expect(a.equals(await page.locator('canvas').first().screenshot())).toBe(false)
-})
-
-test('without reduced motion the contact band canvas moves', async ({ page }) => {
-  await page.goto('/contact/')
   await page.waitForTimeout(800)
   const a = await page.locator('canvas').first().screenshot()
   await page.waitForTimeout(1000)
