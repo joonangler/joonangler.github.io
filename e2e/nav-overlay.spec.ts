@@ -86,12 +86,13 @@ test.describe('without javascript', () => {
 test.describe('menu button and tab box, without javascript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
 
-  test('keyboard: Enter opens, Tab reaches the first tab, Escape closes and returns focus to the button', async ({ page }) => {
+  test('keyboard: Enter opens, Tab reaches the first tab, Escape closes and returns focus to the button', async ({ page, browserName }) => {
     await page.goto('/')
     await menuButton(page).focus()
     await page.keyboard.press('Enter')
     await expect(tabs(page)).toBeVisible()
-    await page.keyboard.press('Tab')
+    // Safari는 기본 설정에서 Tab이 링크를 건너뛴다(Option+Tab이 링크로 간다) — 브라우저 기본 동작이다. WebKit에서는 Alt+Tab으로 같은 이동을 한다.
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
     await expect(tabs(page).getByRole('link', { name: '서비스', exact: true })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(tabs(page)).toBeHidden()
@@ -133,7 +134,11 @@ test.describe('late hydration (bundles held past the guard)', () => {
   }
   /** 안전 장치가 js 클래스를 뗀 뒤 — 화면 코드는 아직 안 섰다. */
   async function waitUntilGuardFired(page: Page) {
-    await page.waitForFunction(() => !document.documentElement.classList.contains('js'), undefined, { timeout: GUARD_MS + 3000 })
+    await page.waitForFunction(() => !document.documentElement.classList.contains('js'), undefined, {
+      timeout: GUARD_MS + 3000,
+      // 기본(rAF) 폴링은 WebKit에서 그릴 것이 없는 쪽(소개 · 서비스 준비 중 · 블로그)이면 돌지 않아 시한을 넘긴다 — 시간 간격으로 본다. 제품의 3초는 그대로다.
+      polling: 100,
+    })
     expect(await page.evaluate(() => (window as unknown as { __hydrated?: boolean }).__hydrated)).toBeFalsy()
   }
 

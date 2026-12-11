@@ -52,13 +52,15 @@ test.describe('js guard — bundles blocked', () => {
 test.describe('js guard — bundles served', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  test('the js class survives the wait and scroll reveal still works', async ({ page }) => {
+  test('the js class survives the wait and scroll reveal still works', async ({ page, browserName, isMobile }) => {
     await page.goto('/')
     await page.waitForTimeout(WAIT_MS)
     await expect(page.locator('html')).toHaveClass(/\bjs\b/)
     const below = page.locator('.rise-in:not(.is-in), .reveal:not(.is-in)')
     expect(await below.count()).toBeGreaterThan(0) // 아직 안 본 구역은 숨어 있다
-    await page.mouse.wheel(0, 4000)
+    // 모바일 WebKit은 휠 입력을 지원하지 않는다 — 같은 스크롤(뒤의 상태를 보는 것이 이 시험의 뜻)을 scrollTo로 만든다
+    if (browserName === 'webkit' && isMobile) await page.evaluate(() => window.scrollTo(0, 4000))
+    else await page.mouse.wheel(0, 4000)
     await expect(page.locator('.rise-in.is-in, .reveal.is-in').first()).toBeVisible()
     await expect(page.locator('html')).toHaveClass(/\bjs\b/)
   })
