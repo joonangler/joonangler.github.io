@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { Container } from '@/components/layout/Container'
 import { SITE_CONFIG } from '@/lib/constants'
 import { cn } from '@/lib/utils'
 
@@ -26,7 +25,7 @@ export function BlogSectionNav() {
 
   return (
     <div className="border-b border-border">
-      <Container className="py-4">
+      <div className="site-wrap py-4">
         <Link
           href="/posts/"
           className="text-xl font-semibold tracking-tight text-foreground"
@@ -51,7 +50,7 @@ export function BlogSectionNav() {
             )
           })}
         </nav>
-      </Container>
+      </div>
     </div>
   )
 }

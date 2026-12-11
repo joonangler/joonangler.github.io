@@ -1,7 +1,6 @@
 import { type Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getAllSeries, getSeriesInfo } from '@/lib/series'
-import { Container } from '@/components/layout/Container'
 import { PostList } from '@/components/post/PostList'
 import { getPageMetadata } from '@/lib/seo'
 
@@ -57,7 +56,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
   }
 
   return (
-    <Container className="py-12">
+    <div className="site-wrap py-12">
       <div className="mb-8">
         <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">
           {seriesInfo.name}
@@ -71,6 +70,6 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
         posts={seriesInfo.posts}
         emptyMessage={`"${seriesInfo.name}" 시리즈에 글이 없습니다.`}
       />
-    </Container>
+    </div>
   )
 }

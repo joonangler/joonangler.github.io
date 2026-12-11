@@ -1,7 +1,6 @@
 import { type Metadata } from 'next'
 import Link from 'next/link'
 import { getAllTags, getTagCloud } from '@/lib/tags'
-import { Container } from '@/components/layout/Container'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
 import { EmptyState } from '@/components/ui/EmptyState'
@@ -30,14 +29,14 @@ export default async function TagsPage() {
 
   if (tags.length === 0) {
     return (
-      <Container className="py-12">
+      <div className="site-wrap py-12">
         <EmptyState message="아직 태그가 없습니다" />
-      </Container>
+      </div>
     )
   }
 
   return (
-    <Container className="py-12">
+    <div className="site-wrap py-12">
       {/* 헤더 */}
       <div className="mb-12 text-center">
         <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">태그</h1>
@@ -158,6 +157,6 @@ export default async function TagsPage() {
           ))}
         </div>
       </section> */}
-    </Container>
+    </div>
   )
 }

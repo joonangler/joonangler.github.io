@@ -1,7 +1,6 @@
 import { type Metadata } from 'next'
 import { getAllPosts } from '@/lib/posts'
 import { POSTS_PER_PAGE } from '@/lib/constants'
-import { Container } from '@/components/layout/Container'
 import { PostList } from '@/components/post/PostList'
 import { PostListWithPagination } from '@/components/post/PostListWithPagination'
 import { Suspense } from 'react'
@@ -25,7 +24,7 @@ export default async function PostsPage() {
   const allPosts = await getAllPosts()
 
   return (
-    <Container className="py-12">
+    <div className="site-wrap py-12">
       {/* 헤더 */}
       <div className="mb-8">
         <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">글</h1>
@@ -51,6 +50,6 @@ export default async function PostsPage() {
       >
         <PostListWithPagination allPosts={allPosts} postsPerPage={POSTS_PER_PAGE} />
       </Suspense>
-    </Container>
+    </div>
   )
 }

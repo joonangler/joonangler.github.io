@@ -1,6 +1,5 @@
 import { type Metadata } from 'next'
 import { getAllSeries, isSeriesCompleted } from '@/lib/series'
-import { Container } from '@/components/layout/Container'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { SeriesCard } from '@/components/series/SeriesCard'
 
@@ -24,9 +23,9 @@ export default async function SeriesPage() {
 
   if (allSeries.length === 0) {
     return (
-      <Container className="py-12">
+      <div className="site-wrap py-12">
         <EmptyState message="아직 시리즈가 없습니다" />
-      </Container>
+      </div>
     )
   }
 
@@ -35,7 +34,7 @@ export default async function SeriesPage() {
   const completedSeries = allSeries.filter((s) => isSeriesCompleted(s))
 
   return (
-    <Container className="py-12">
+    <div className="site-wrap py-12">
       {/* 헤더 */}
       <div className="mb-12 text-center">
         <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">시리즈</h1>
@@ -79,6 +78,6 @@ export default async function SeriesPage() {
           </div>
         </section>
       )} */}
-    </Container>
+    </div>
   )
 }

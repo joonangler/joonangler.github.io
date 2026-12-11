@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import { Container } from '@/components/layout/Container'
 
 export default function PostsError({
   error,
@@ -16,7 +15,7 @@ export default function PostsError({
   }, [error])
 
   return (
-    <Container className="py-12">
+    <div className="site-wrap py-12">
       <div className="text-center">
         <h2 className="text-2xl font-bold text-foreground mb-4">
           글을 불러오는 중 오류가 발생했습니다
@@ -32,6 +31,6 @@ export default function PostsError({
           다시 시도
         </button>
       </div>
-    </Container>
+    </div>
   )
 }

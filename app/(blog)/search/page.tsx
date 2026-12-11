@@ -2,7 +2,6 @@ import { type Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { getAllPosts } from '@/lib/posts'
-import { Container } from '@/components/layout/Container'
 import { SearchInterface } from '@/components/search/SearchInterface'
 import { SEARCH_PAGE } from '@/content/site'
 
@@ -38,11 +37,11 @@ export default async function SearchPage() {
   const posts = await getAllPosts()
 
   return (
-    <Container className="py-12">
+    <div className="site-wrap py-12">
       <Suspense fallback={<SearchFallback />}>
         <SearchInterface posts={posts} />
       </Suspense>
-    </Container>
+    </div>
   )
 }
 
