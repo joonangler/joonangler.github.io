@@ -28,6 +28,13 @@ test.describe('Homepage', () => {
     // 문서 제목은 NEXT_PUBLIC_SITE_NAME(.env.production)에서 오는데 개발 서버는 이 파일을 읽지 않는다 — 운영 빌드의 out/index.html로 따로 본다
     await expect(page.locator('.site-nav__name')).toHaveText('Joonangler')
     const tabs = page.locator('#site-nav-tabs').getByRole('link')
+    // 좁은 화면(860px 이하)에서는 탭이 「메뉴」 뒤에 접혀 있다(설계 §4) — 펼친 뒤 센다. 넓은 화면은 처음부터 한 줄이다.
+    const menu = page.getByRole('navigation', { name: '사이트' }).getByRole('button', { name: '메뉴' })
+    if (await menu.isVisible()) {
+      await page.waitForLoadState('networkidle') // 하이드레이션 전에 누르면 단추가 아무 일도 하지 않는다
+      await menu.click()
+      await expect(menu).toHaveAttribute('aria-expanded', 'true')
+    }
     await expect(tabs).toHaveCount(5)
   })
 
