@@ -44,6 +44,14 @@ for (const width of WIDTHS) {
       })
     }
 
+    for (const path of BLOG_PAGES) {
+      test(`${path}: the first content starts as far below the nav as on the site screens`, async ({ page }) => {
+        const site = await measureSite(page)
+        const blog = await measureBlog(page, path)
+        expect(near(blog.firstContentTop, site.firstContentTop), `${path}: first content top ${blog.firstContentTop} vs site ${site.firstContentTop}`).toBe(true)
+      })
+    }
+
     test('a post keeps its reading column centered inside the site width', async ({ page }) => {
       await page.goto('/posts/kitchen-sink/')
       await settle(page)
@@ -64,3 +72,49 @@ for (const width of WIDTHS) {
     })
   })
 }
+
+test.describe('구역 머리', () => {
+  for (const path of BLOG_PAGES) {
+    test(`${path}: no name row and no rule above the title, four tabs in the blog landmark`, async ({ page }) => {
+      await page.goto(path)
+      await settle(page)
+      const landmark = page.locator('nav[aria-label="블로그"]')
+      await expect(landmark).toHaveCount(1)
+      await expect(landmark.getByRole('link')).toHaveText(['글', '시리즈', '태그', '검색'])
+      // 이름 줄이 없다 — 블로그 이름 글자가 main 안 어디에도 없다
+      await expect(page.locator('main').getByText('Joonangler.log')).toHaveCount(0)
+      // 제목 위에 선이 없다 — 제목보다 위에 끝나는 상자 가운데 아래 테두리가 있는 것이 없다
+      const ruled = await page.evaluate(() => {
+        const h1 = [...document.querySelectorAll('main h1')].find((el) => el.getBoundingClientRect().width > 4)!
+        const top = h1.getBoundingClientRect().top
+        return [...document.querySelectorAll('main *')]
+          .filter((el) => {
+            const r = el.getBoundingClientRect()
+            return r.width > 0 && r.height > 0 && r.bottom <= top + 1 && parseFloat(getComputedStyle(el).borderBottomWidth) > 0 // 보이는 상자만
+          })
+          .map((el) => `${el.tagName.toLowerCase()}.${el.className}`)
+      })
+      expect(ruled).toEqual([])
+    })
+  }
+
+  test('the tabs wear the site small-link look, and only the current one turns white', async ({ page }) => {
+    const look = (loc: ReturnType<typeof page.locator>) =>
+      loc.evaluate((el) => {
+        const cs = getComputedStyle(el)
+        return { fontSize: cs.fontSize, color: cs.color, line: cs.textDecorationLine, lineColor: cs.textDecorationColor, offset: cs.textUnderlineOffset, padTop: cs.paddingTop }
+      })
+    await page.goto('/')
+    await settle(page)
+    expect(await page.locator('main a.home-more').count(), 'the site has its small links').toBeGreaterThan(0)
+    const site = await look(page.locator('main a.home-more').first())
+    await page.goto('/posts/')
+    await settle(page)
+    const tabs = page.locator('nav[aria-label="블로그"] a')
+    expect(await look(tabs.filter({ hasText: '시리즈' }))).toEqual(site) // 지금이 아닌 탭은 사이트 링크와 같다
+    const current = await look(tabs.filter({ hasText: /^글$/ }))
+    expect(current.color).toBe('rgb(255, 255, 255)') // 지금 있는 곳은 흰색
+    expect(current.color).not.toBe(site.color)
+    await expect(tabs.filter({ hasText: /^글$/ })).toHaveAttribute('aria-current', 'page')
+  })
+})

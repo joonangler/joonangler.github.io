@@ -1074,6 +1074,17 @@
     font-size: 16px;
   }
 
+  /* 블로그 화면의 하위 길: 제목 위의 작은 글자 링크 한 줄. 링크 모양은 .home-more(아래 초점·누르는 자리 규칙 포함)를 그대로 쓴다.
+     첫 내용의 자리는 서비스 「준비 중」 화면의 제목과 같다(.page-clear 112px + 위 여백). 지금 있는 곳은 사이트 내비 탭처럼 글자색만 흰색 */
+  .blog-tabs {
+    display: flex;
+    gap: 24px;
+    margin-top: clamp(24px, 6vw, 72px);
+  }
+  .blog-tabs a[aria-current='page'] {
+    color: var(--ink);
+  }
+
   /* 작업 사례 띠의 표시: 카드의 .card-tag와 같은 크기·색, 제목 위 한 줄 */
   .page-band p.page-band__kicker {
     margin: 0 0 12px;
