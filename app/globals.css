@@ -784,6 +784,11 @@
   .works--single {
     grid-template-columns: minmax(0, 1fr);
   }
+  /* 홈과 작업 목록의 카드 둘: 같은 폭, 같은 행에서 같은 높이(늘어난다). 좁은 화면은 아래 860px 규칙으로 한 줄에 하나가 된다 */
+  .works--equal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
   /* 작업 목록 쪽: 띠 아래 격자 위 여백(서비스 목록의 .services-cards와 같다) */
   .work-list {
     padding-top: clamp(40px, 6vw, 72px);

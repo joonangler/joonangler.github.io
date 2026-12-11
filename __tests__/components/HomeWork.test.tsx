@@ -21,6 +21,18 @@ describe('HomeWork', () => {
     expect(screen.queryByText('직접 운영')).toBeNull()
   })
 
+  // 카드 크기 규칙은 작업 목록과 같다 — 둘 이상이면 같은 폭 · 같은 높이 격자, 하나면 넓은 카드 한 장
+  it('uses the equal-size grid for two works and the wide card for one', () => {
+    const two = render(<HomeWork works={works} />)
+    expect(works.length).toBeGreaterThan(1)
+    expect(two.container.querySelector('.works')!.classList.contains('works--equal')).toBe(true)
+    expect(two.container.querySelector('.works')!.classList.contains('works--single')).toBe(false)
+    two.unmount()
+    const one = render(<HomeWork works={[works[0]]} />)
+    expect(one.container.querySelector('.works')!.classList.contains('works--single')).toBe(true)
+    expect(one.container.querySelector('.works')!.classList.contains('works--equal')).toBe(false)
+  })
+
   it('draws nothing without work', () => {
     const { container } = render(<HomeWork works={[]} />)
     expect(container.innerHTML).toBe('')

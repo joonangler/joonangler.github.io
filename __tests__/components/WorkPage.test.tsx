@@ -34,11 +34,17 @@ describe('WorkPage', () => {
   it('describes the page with the site description, not a band sentence', () => {
     expect(generateMetadata().description).toBe(SITE_CONFIG.description)
   })
+  it('uses the same equal-size grid as the home for two works', () => {
+    const { container } = render(<WorkPage />)
+    expect(container.querySelectorAll('.work-card')).toHaveLength(2)
+    expect(container.querySelector('.works')!.classList.contains('works--equal')).toBe(true)
+  })
   it('one work is one wide card and no placeholder', () => {
     vi.stubEnv('WORK_DIR', oneOnlyDir)
     const { container } = render(<WorkPage />)
     expect(container.querySelectorAll('.work-card')).toHaveLength(1)
     expect(container.querySelector('.work-card--wide')).not.toBeNull()
+    expect(container.querySelector('.works--equal')).toBeNull()
   })
   it('loads the first-screen captures eagerly', () => {
     const { container } = render(<WorkPage />)

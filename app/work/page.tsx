@@ -14,7 +14,7 @@ export function generateMetadata(): Metadata {
 }
 
 /**
- * 작업 목록(설계 §7): 띠 없이 화면에서 숨긴 제목(h1) → 작업 카드 격자. 작업이 하나면 넓은 카드 한 장이고, 자리만 잡은 카드는 내지 않는다.
+ * 작업 목록(설계 §7): 띠 없이 화면에서 숨긴 제목(h1) → 작업 카드 격자. 작업이 하나면 넓은 카드 한 장, 둘 이상이면 홈과 같은 폭 · 같은 높이의 카드이고, 자리만 잡은 카드는 내지 않는다.
  * 카드가 첫 화면 안이다 — 스크롤 등장을 걸지 않고 캡처를 바로 받는다(숨김이 하이드레이션까지 LCP를 민다).
  */
 export default function WorkPage() {
@@ -28,7 +28,7 @@ export default function WorkPage() {
           <section className="work-list">
             <div className="site-wrap">
               <h2 className="sr-only">작업 목록</h2>
-              <div className={single ? 'works works--single' : 'works'}>
+              <div className={single ? 'works works--single' : 'works works--equal'}>
                 {works.map((w) => (
                   <WorkCard key={w.slug} work={w} href={`/work/${w.slug}/`} label={workKindLabel(w.kind)} wide={single} eager />
                 ))}
