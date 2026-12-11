@@ -1,5 +1,5 @@
 import { useRef } from 'react'
-import { act, fireEvent, render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DotField } from '@/components/dots/DotField'
 
@@ -98,14 +98,12 @@ describe('DotField', () => {
     expect(caf).toHaveBeenCalled()
     expect(raf).toHaveBeenCalledTimes(1)
   })
-  it('pause button stops the loop and flips its label', () => {
-    renderField()
-    io.trigger(true)
-    caf.mockClear()
-    fireEvent.click(screen.getByRole('button', { name: '배경 멈춤' }))
-    expect(screen.getByRole('button', { name: '배경 재생' }).getAttribute('aria-pressed')).toBe('true')
-    expect(caf).toHaveBeenCalled()
-    expect(raf).toHaveBeenCalledTimes(1)
+  // 멈춤 단추는 없다(사용자 지시) — 캔버스만 그린다. 단추가 돌아오면 이 시험이 실패한다
+  it('draws only the canvas: no pause button and no pressed state', () => {
+    const { container } = renderField()
+    expect(container.querySelector('canvas')).not.toBeNull() // 양성 대조: 그려지긴 했다
+    expect(screen.queryByRole('button')).toBeNull()
+    expect(container.querySelector('button, [aria-pressed]')).toBeNull()
   })
   it('reduced motion draws one still frame and never asks for a frame', () => {
     mm.reduce = true
@@ -175,13 +173,6 @@ describe('DotField plain (no shapes)', () => {
     io.trigger(true)
     caf.mockClear()
     mm.setReduce(true)
-    expect(caf).toHaveBeenCalled()
-  })
-  it('has a pause button that stops the loop', () => {
-    renderPlain()
-    io.trigger(true)
-    fireEvent.click(screen.getByRole('button', { name: '배경 멈춤' }))
-    expect(screen.getByRole('button', { name: '배경 재생' }).getAttribute('aria-pressed')).toBe('true')
     expect(caf).toHaveBeenCalled()
   })
   it('survives a resize without shapes (width and height-only)', () => {
