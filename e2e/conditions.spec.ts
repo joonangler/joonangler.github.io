@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { openNavTabs } from './helpers/nav'
 
 test('html gets the js class when scripts run', async ({ page }) => {
   await page.goto('/')
@@ -22,10 +23,16 @@ const tabBackground = (page: import('@playwright/test').Page) =>
     .evaluate((el) => getComputedStyle(el).backgroundColor)
 
 test.describe('hover lift on a fine pointer', () => {
+  // 터치 기기 흉내(iPhone 프로젝트)는 마우스 올림이 없어 아래 단정이 성립하지 않는다 — 이 묶음은 마우스가 있는 문맥으로 고정한다.
+  // 좁은 폭에 마우스를 쓰는 창은 실제로 있다. 터치 쪽 단정은 아래 「hover lift on touch」가 같은 프로젝트에서 그대로 지킨다.
+  test.use({ hasTouch: false, isMobile: false })
+
   test('the tab background rises on hover with a mouse', async ({ page }) => {
     await page.goto('/')
     const matches = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
     expect(matches).toBe(true)
+    // 좁은 화면(860px 이하)에서는 탭이 「메뉴」 뒤에 접혀 있다(설계 §4) — 마우스로도 폭으로 갈라 먼저 펼친다.
+    await openNavTabs(page)
     const before = await tabBackground(page)
     await page.locator('.site-nav__tab:not([aria-current])').first().hover()
     await expect.poll(() => tabBackground(page)).not.toBe(before)
