@@ -1,7 +1,8 @@
 import path from 'path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
-import WorkPage from '@/app/work/page'
+import WorkPage, { generateMetadata } from '@/app/work/page'
+import { SITE_CONFIG } from '@/lib/constants'
 
 // jsdom의 next/link는 trailingSlash를 몰라 href 끝의 /를 뗀다 — 끝 슬래시는 빼고 견준다.
 const href = (el: HTMLElement) => el.getAttribute('href')!.replace(/\/$/, '')
@@ -12,14 +13,26 @@ afterEach(() => {
 })
 
 describe('WorkPage', () => {
-  it('has the band title and a card per work in order, each a link with its kind', () => {
+  it('has a card per work in order, each a link with its kind', () => {
     render(<WorkPage />)
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('작업')
     const cards = screen.getAllByRole('link').filter((a) => href(a).startsWith('/work/'))
     expect(cards.map(href)).toEqual(['/work/one', '/work/two'])
     expect(cards[0].textContent).toContain('직접 운영')
     expect(cards[1].textContent).toContain('의뢰 작업')
     expect(cards[1].textContent).not.toContain('직접 운영')
+  })
+  // 띠를 없앴다 — 제목은 화면에서 숨긴 h1로 남고, 띠의 문장은 화면에서 빠진다
+  it('keeps the title as the one hidden h1 and draws no band', () => {
+    const { container } = render(<WorkPage />)
+    const h1 = screen.getAllByRole('heading', { level: 1 })
+    expect(h1.map((h) => h.textContent)).toEqual(['작업'])
+    expect(h1[0].classList.contains('sr-only')).toBe(true)
+    expect(container.querySelector('.page-band')).toBeNull()
+    expect(container.querySelector('canvas')).toBeNull()
+    expect(screen.queryByText('만든 것과 만든 까닭, 맡은 범위입니다.')).toBeNull()
+  })
+  it('describes the page with the site description, not a band sentence', () => {
+    expect(generateMetadata().description).toBe(SITE_CONFIG.description)
   })
   it('one work is one wide card and no placeholder', () => {
     vi.stubEnv('WORK_DIR', oneOnlyDir)

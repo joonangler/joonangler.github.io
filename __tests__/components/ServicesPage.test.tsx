@@ -93,43 +93,56 @@ describe('ServicesList', () => {
 describe('ServicesPage with no service', () => {
   beforeEach(() => vi.stubEnv('SERVICES_DIR', emptyDir('no-services-')))
 
-  it('heads the band with the pending line, not the list line', () => {
+  // 띠를 없앴다 — 제목과 한 문장이 아래 구역의 보이는 글이 된다(숨긴 제목이 아니다)
+  it('writes the title as a visible h1 and the pending line, with no band', () => {
     expect(SERVICES_PAGE.pendingLead.text).not.toBe(SERVICES_PAGE.intro.text)
-    render(<ServicesPage />)
-    expect(screen.getByRole('heading', { level: 1, name: '서비스' })).toBeTruthy()
-    expect(screen.getByText(SERVICES_PAGE.pendingLead.text)).toBeTruthy()
+    const { container } = render(<ServicesPage />)
+    const h1 = screen.getByRole('heading', { level: 1, name: '서비스' })
+    expect(h1.classList.contains('sr-only')).toBe(false)
+    expect(screen.getByText('서비스를 준비하고 있습니다.')).toBeTruthy()
     expect(screen.queryByText(SERVICES_PAGE.intro.text)).toBeNull()
+    expect(container.querySelector('.page-band')).toBeNull()
+    expect(container.querySelector('canvas')).toBeNull()
   })
 
-  // 회귀 시험 — 0건이면 ServicesList도 같은 DOM을 그리므로 이 시험은 0건 분기를 지키지 않는다(분기는 'heads…'·'describes…'가 지킨다)
-  it('draws only the contact line under the band', () => {
+  // 단추도 채널 링크도 없다 — 문의 한 줄은 글자뿐이다(사용자 지시). 서비스 카드도 없다
+  it('draws the contact sentence as text only: no button, no link, no card', () => {
     const { container } = render(<ServicesPage />)
-    expect([...container.querySelectorAll('h2')].map((h) => h.textContent)).toEqual([SERVICES_PAGE.contactLine.text])
-    expect(
-      screen
-        .getAllByRole('link')
-        .map(href)
-        .filter((h) => h.startsWith('/services/')),
-    ).toEqual([])
-    expect(screen.getAllByRole('link').filter((a) => href(a) === '/contact')).toHaveLength(1)
+    expect(screen.getByText('궁금한 것은 문의로 알려 주세요')).toBeTruthy()
+    expect(container.querySelectorAll('a, button')).toHaveLength(0)
+    expect(screen.queryByRole('link', { name: '문의하기' })).toBeNull()
+    expect(container.querySelector('.svc-card, .contact-line')).toBeNull()
+    expect(container.querySelectorAll('h2')).toHaveLength(0)
   })
 
   it('describes the page with the pending line', () => {
-    expect(generateMetadata().description).toBe(SERVICES_PAGE.pendingLead.text)
+    expect(generateMetadata().description).toBe('서비스를 준비하고 있습니다.')
   })
 
-  // 띠 바로 아래라 첫 화면 안이다 — 스크롤 등장을 걸면 하이드레이션까지 제목이 잘리고 단추 줄이 투명하다(LCP·누르기)
-  it('draws the contact line without scroll reveal, since it is in the first screen', () => {
+  // 첫 화면 안이다 — 스크롤 등장을 걸면 하이드레이션까지 제목이 잘려 있다(LCP)
+  it('draws everything without scroll reveal, since it is the first screen', () => {
     const { container } = render(<ServicesPage />)
-    const line = container.querySelector('.contact-line')!
-    expect(line.querySelector('h2')!.textContent).toBe(SERVICES_PAGE.contactLine.text)
-    expect(line.querySelectorAll('.reveal, .rise-in')).toHaveLength(0)
+    expect(container.querySelectorAll('.reveal, .rise-in')).toHaveLength(0)
   })
 })
 
 describe('ServicesPage while services exist', () => {
   it('describes the page with the list line', () => {
     expect(generateMetadata().description).toBe(SERVICES_PAGE.intro.text)
+  })
+
+  // 문의 한 줄의 문장만 바뀌었다(사용자 답 2026-12-11) — 단추와 채널은 그대로다
+  it('writes the new contact sentence with its button when services exist', () => {
+    const { container } = render(<ServicesPage />)
+    expect(container.querySelector('.contact-line h2')!.textContent).toBe('궁금한 것은 문의로 알려 주세요')
+    expect(screen.getAllByRole('link').filter((a) => href(a) === '/contact')).toHaveLength(1)
+  })
+
+  // 띠는 서비스가 있을 때의 화면에 남는다
+  it('keeps the band with the list line while services exist', () => {
+    const { container } = render(<ServicesPage />)
+    expect(container.querySelector('.page-band h1')!.textContent).toBe('서비스')
+    expect(screen.getByText(SERVICES_PAGE.intro.text)).toBeTruthy()
   })
 
   // 서비스가 있을 때의 문의 한 줄은 카드 아래라 첫 화면 밖이다 — 스크롤 등장이 그대로 있다(0건 판에서만 끈다)
