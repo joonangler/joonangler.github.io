@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { openNavTabs } from './helpers/nav'
 
 test('html gets the js class when scripts run', async ({ page }) => {
   await page.goto('/')
@@ -30,13 +31,8 @@ test.describe('hover lift on a fine pointer', () => {
     await page.goto('/')
     const matches = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
     expect(matches).toBe(true)
-    // 좁은 화면(860px 이하)에서는 탭이 「메뉴」 뒤에 접혀 있다(설계 §4) — 마우스로도 먼저 펼친다.
-    const menu = page.getByRole('navigation', { name: '사이트' }).getByRole('button', { name: '메뉴' })
-    if (await menu.isVisible()) {
-      await page.waitForLoadState('networkidle') // 하이드레이션 전에 누르면 단추가 아무 일도 하지 않는다
-      await menu.click()
-      await expect(menu).toHaveAttribute('aria-expanded', 'true')
-    }
+    // 좁은 화면(860px 이하)에서는 탭이 「메뉴」 뒤에 접혀 있다(설계 §4) — 마우스로도 폭으로 갈라 먼저 펼친다.
+    await openNavTabs(page)
     const before = await tabBackground(page)
     await page.locator('.site-nav__tab:not([aria-current])').first().hover()
     await expect.poll(() => tabBackground(page)).not.toBe(before)
