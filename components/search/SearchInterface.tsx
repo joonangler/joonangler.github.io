@@ -99,7 +99,7 @@ export function SearchInterface({ posts }: SearchInterfaceProps) {
   return (
     <div className="min-h-[60vh]">
       {/* Search Title */}
-      <BlogHead className="mb-8" title="검색" lead="제목, 설명, 태그, 시리즈에서 검색할 수 있습니다" />
+      <BlogHead title="검색" lead="제목, 설명, 태그, 시리즈에서 검색할 수 있습니다" />
 
       {/* Search Bar */}
       <div className="mb-8 max-w-2xl">

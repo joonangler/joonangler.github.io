@@ -37,6 +37,9 @@ for (const width of [320, 390, 1440]) {
         // 단추가 없다 — main 안의 링크는 하위 탭 넷뿐이고 단추는 0개
         await expect(page.locator('main button')).toHaveCount(0)
         await expect(page.locator('main a')).toHaveCount(4)
+        // 본문 끝에서 바닥글까지도 사이트 화면과 같다
+        expect(near(blog.bottomGap, site.bottomGap), `${path}: bottom gap ${blog.bottomGap} vs ${site.bottomGap}`).toBe(true)
+        expect(near(blog.wrapPaddingBottom, site.wrapPaddingBottom), `${path}: column bottom padding`).toBe(true)
         // 내비 아래 첫 내용은 사이트 화면과 같은 자리
         expect(near(blog.firstContentTop, site.firstContentTop), `${path}: first content top ${blog.firstContentTop} vs ${site.firstContentTop}`).toBe(true)
       })
@@ -50,6 +53,8 @@ for (const width of [320, 390, 1440]) {
       await expect(page.locator('main h1')).toHaveText('검색')
       expect(valuesOf(blog.h1!)).toEqual(valuesOf(site.h1!))
       expect(near(blog.h1!.left, blog.footerNameLeft)).toBe(true)
+      // 팁 상자 안쪽 여백(25px)이 끝에 붙으므로 본문 끝 거리가 아니라 화면 칸의 아래 여백을 견준다
+      expect(near(blog.wrapPaddingBottom, site.wrapPaddingBottom), `column bottom padding ${blog.wrapPaddingBottom} vs ${site.wrapPaddingBottom}`).toBe(true)
     })
   })
 }

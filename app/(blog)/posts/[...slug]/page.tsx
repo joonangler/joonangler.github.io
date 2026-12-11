@@ -100,7 +100,7 @@ export default async function PostPage({ params }: PostPageProps) {
     <>
       <JsonLd data={generateBlogPostingSchema(post, slugString)} />
       <JsonLd data={generateBreadcrumbSchema(breadcrumbItems)} />
-      <div className="site-wrap py-12">
+      <div className="site-wrap blog-main">
         {hasTOC ? (
           // TOC가 있는 경우: absolute 레이아웃
           <div className="mx-auto max-w-3xl">

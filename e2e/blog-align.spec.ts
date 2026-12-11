@@ -6,6 +6,8 @@ import { measureBlog, measureSite, near, settle, valuesOf } from './helpers/alig
 // 기준 값은 코드에 적지 않고 서비스 「준비 중」 화면(/services/)에서 읽는다. 글이 없는 화면은 blog-empty.spec.ts가 같은 도우미로 본다.
 
 const WIDTHS = [320, 390, 1440]
+// 마지막 상자 아래가 곧 칸의 아래 여백인 목록 화면
+const LISTS = ['/posts/', '/series/', '/series/e2e-series/', '/tags/', `/tags/${encodeURIComponent('시험')}/`]
 // 보이는 페이지 제목이 있는 블로그 화면(글 상세는 글의 제목이라 이 규칙 밖이다)
 const TITLED = BLOG_PAGES.filter((p) => !p.startsWith('/posts/') || p === '/posts/')
 
@@ -51,6 +53,44 @@ for (const width of WIDTHS) {
         expect(near(blog.firstContentTop, site.firstContentTop), `${path}: first content top ${blog.firstContentTop} vs site ${site.firstContentTop}`).toBe(true)
       })
     }
+
+    // 본문 끝 → 화면 끝: 목록 화면은 마지막 상자 아래가 곧 칸의 여백이라 거리를 직접 견준다.
+    // 글 상세 · 검색은 마지막 부품(본문 문단 · 검색 팁 상자) 안쪽의 여백이 더해져 거리가 부품의 몫으로 달라진다 — 칸의 규칙값(아래 안쪽 여백)을 견준다.
+    for (const path of BLOG_PAGES) {
+      test(`${path}: the bottom space below the content is the site's`, async ({ page }) => {
+        const site = await measureSite(page)
+        const blog = await measureBlog(page, path)
+        expect(site.wrapPaddingBottom, 'site bottom padding is read').toBeGreaterThan(80)
+        expect(near(blog.wrapPaddingBottom, site.wrapPaddingBottom), `${path}: column bottom padding ${blog.wrapPaddingBottom} vs site ${site.wrapPaddingBottom}`).toBe(true)
+        if (LISTS.includes(path)) {
+          expect(near(blog.bottomGap, site.bottomGap), `${path}: bottom gap ${blog.bottomGap} vs site ${site.bottomGap}`).toBe(true)
+          // 긴 화면(바닥글이 화면 아래에 붙지 않는 화면)에서는 이 여백이 곧 본문 끝에서 바닥글 위까지다
+          if (blog.footerTop > 900) expect(near(blog.footerTop - blog.lastContentBottom, blog.bottomGap), `${path}: to footer ${blog.footerTop - blog.lastContentBottom}`).toBe(true)
+        }
+      })
+    }
+
+    test('/tags/: the gap under the title and the gap between sections are the site values', async ({ page }) => {
+      // 사이트 값은 홈에서 읽는다: 구역 사이 = .home-block의 위 안쪽 여백, 제목 → 본문 = .home-grid의 줄 사이 간격
+      await page.goto('/')
+      await settle(page)
+      const home = await page.evaluate(() => ({
+        between: parseFloat(getComputedStyle(document.querySelector('.home-block')!).paddingTop),
+        titleToBody: parseFloat(getComputedStyle(document.querySelector('.home-grid')!).rowGap),
+      }))
+      expect(home.between, 'home section gap is read').toBeGreaterThan(80)
+      expect(home.titleToBody, 'home title-to-body gap is read').toBeGreaterThan(20)
+      await page.goto('/tags/')
+      await settle(page)
+      const blog = await page.evaluate(() => {
+        const head = document.querySelector('main .blog-head')!.getBoundingClientRect()
+        const [cloud, all] = [...document.querySelectorAll('main section')].map((el) => el.getBoundingClientRect())
+        const h2 = document.querySelector('main section:last-of-type h2')!.getBoundingClientRect()
+        return { titleToBody: cloud.top - head.bottom, between: h2.top - cloud.bottom, sections: [cloud, all].length }
+      })
+      expect(near(blog.titleToBody, home.titleToBody), `title to body ${blog.titleToBody} vs home ${home.titleToBody}`).toBe(true)
+      expect(near(blog.between, home.between), `between sections ${blog.between} vs home ${home.between}`).toBe(true)
+    })
 
     test('a post keeps its reading column centered inside the site width', async ({ page }) => {
       await page.goto('/posts/kitchen-sink/')

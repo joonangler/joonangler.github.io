@@ -1084,6 +1084,19 @@
   .blog-tabs a[aria-current='page'] {
     color: var(--ink);
   }
+  /* 화면의 칸: 위는 하위 길 → 제목(제목 → 본문과 같은 값), 아래는 본문 끝 → 바닥글(서비스 「준비 중」 화면의 아래 여백과 같은 값) */
+  .blog-main {
+    padding-top: clamp(28px, 4vw, 48px);
+    padding-bottom: clamp(88px, 12vw, 150px);
+  }
+  /* 제목 → 본문. 제목만 있는 화면(빈 화면)은 뒤따르는 것이 없어 아래에 남는 여백이 없다 */
+  .blog-head + * {
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  /* 구역 사이: 사이트의 .home-block과 같은 값(아래 홈 구역 규칙의 위 여백) */
+  .blog-block + .blog-block {
+    padding-top: clamp(88px, 13vw, 168px);
+  }
 
   /* 작업 사례 띠의 표시: 카드의 .card-tag와 같은 크기·색, 제목 위 한 줄 */
   .page-band p.page-band__kicker {

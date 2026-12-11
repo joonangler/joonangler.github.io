@@ -37,7 +37,7 @@ export default async function SearchPage() {
   const posts = await getAllPosts()
 
   return (
-    <div className="site-wrap py-12">
+    <div className="site-wrap blog-main">
       <Suspense fallback={<SearchFallback />}>
         <SearchInterface posts={posts} />
       </Suspense>
@@ -54,7 +54,7 @@ export default async function SearchPage() {
 function SearchFallback() {
   return (
     <div className="min-h-[60vh]">
-      <div className="blog-head mb-8">
+      <div className="blog-head">
         <h1 className="text-balance">검색</h1>
         <p className="blog-head__lead hidden [.js_&]:block">로딩 중...</p>
         <div className="[.js_&]:hidden">

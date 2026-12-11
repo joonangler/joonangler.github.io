@@ -23,7 +23,7 @@ export default async function SeriesPage() {
 
   if (allSeries.length === 0) {
     return (
-      <div className="site-wrap py-12">
+      <div className="site-wrap blog-main">
         <BlogHead title="시리즈" lead="아직 시리즈가 없습니다" />
       </div>
     )
@@ -34,11 +34,11 @@ export default async function SeriesPage() {
   const completedSeries = allSeries.filter((s) => isSeriesCompleted(s))
 
   return (
-    <div className="site-wrap py-12">
+    <div className="site-wrap blog-main">
       {/* 헤더 */}
-      <BlogHead className="mb-12" title="시리즈" lead={`시리즈 ${allSeries.length}개`} />
+      <BlogHead title="시리즈" lead={`시리즈 ${allSeries.length}개`} />
 
-      <section className="mb-16">
+      <section>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {allSeries.map((series) => (
               <SeriesCard key={series.slug} series={series} />

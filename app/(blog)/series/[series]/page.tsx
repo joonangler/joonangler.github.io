@@ -57,8 +57,8 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
   }
 
   return (
-    <div className="site-wrap py-12">
-      <BlogHead className="mb-8" title={seriesInfo.name} lead={`총 ${seriesInfo.count}편의 글`} />
+    <div className="site-wrap blog-main">
+      <BlogHead title={seriesInfo.name} lead={`총 ${seriesInfo.count}편의 글`} />
 
       <PostList
         posts={seriesInfo.posts}

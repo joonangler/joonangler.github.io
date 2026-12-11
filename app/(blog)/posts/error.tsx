@@ -15,7 +15,7 @@ export default function PostsError({
   }, [error])
 
   return (
-    <div className="site-wrap py-12">
+    <div className="site-wrap blog-main">
       <div className="text-center">
         <h2 className="text-2xl font-bold text-foreground mb-4">
           글을 불러오는 중 오류가 발생했습니다

@@ -22,8 +22,13 @@ export interface Measured {
   firstTextLeft: number
   /** 첫 보이는 요소(제목·문단·내비·목록…)의 위 y — 링크는 누르는 자리를 위해 음수 여백을 쓰므로 빼고 잰다 */
   firstContentTop: number
-  /** main 안 마지막 보이는 요소의 아래에서 바닥글 위까지 */
+  /** main 안 마지막 보이는 요소의 아래에서 main 안 마지막 덩어리의 아래까지 — 본문 끝 아래 여백 */
   bottomGap: number
+  /** 화면 칸(.blog-main · .services-pending)의 아래 안쪽 여백 — 칸의 규칙값 */
+  wrapPaddingBottom: number
+  footerTop: number
+  mainEnd: number
+  lastContentBottom: number
   /** 바닥글 이름의 왼쪽 x */
   footerNameLeft: number
   /** 보이는 h1(없으면 null) */
@@ -74,14 +79,20 @@ export async function measure(page: Page): Promise<Measured> {
     const first = [...main.querySelectorAll(FIRST)].find(visible)
     const LAST = 'h1, h2, h3, p, img, a, li, button, input'
     const bottoms = [...main.querySelectorAll(LAST)].filter(visible).map((el) => el.getBoundingClientRect().bottom)
-    const footer = document.querySelector('footer')!.getBoundingClientRect()
+    // 짧은 화면에서는 main이 늘어나 바닥글이 화면 아래에 붙는다 — 화면 높이에 흔들리지 않게 main 안 마지막 덩어리(내용 크기 그대로)의 아래를 끝으로 쓴다.
+    // 긴 화면에서는 이 아래가 곧 바닥글의 위다(아래 시험이 따로 본다).
+    const end = main.lastElementChild!.getBoundingClientRect().bottom
     const h1El = [...main.querySelectorAll('h1')].find(visible)
     const leadEl = main.querySelector('.blog-head__lead, .services-pending__lead')
 
     return {
       firstTextLeft: textLeft(main),
       firstContentTop: first ? first.getBoundingClientRect().top : NaN,
-      bottomGap: footer.top - Math.max(...bottoms),
+      bottomGap: end - Math.max(...bottoms),
+      wrapPaddingBottom: parseFloat(getComputedStyle(main.querySelector('.blog-main, .services-pending')!).paddingBottom),
+      footerTop: document.querySelector('footer')!.getBoundingClientRect().top,
+      mainEnd: end,
+      lastContentBottom: Math.max(...bottoms),
       footerNameLeft: document.querySelector('.site-footer__name')!.getBoundingClientRect().left,
       h1: h1El ? { ...style(h1El), left: textLeft(h1El), text: h1El.textContent!.trim() } : null,
       lead: leadEl && visible(leadEl) ? { ...style(leadEl), text: leadEl.textContent!.trim() } : null,

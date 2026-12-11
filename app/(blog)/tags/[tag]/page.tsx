@@ -52,9 +52,8 @@ export default async function TagPage({ params }: TagPageProps) {
   }
 
   return (
-    <div className="site-wrap py-12">
+    <div className="site-wrap blog-main">
       <BlogHead
-        className="mb-8"
         title="태그:"
         aside={
           <Badge variant="secondary" className="text-lg px-3 py-1">
