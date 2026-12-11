@@ -18,20 +18,32 @@ const BUNDLES = /\/_next\/static\/.*\.js(\?.*)?$/
 const tabs = (page: Page) => page.locator('#site-nav-tabs')
 const menuButton = (page: Page) => page.getByRole('navigation', { name: '사이트' }).getByRole('button', { name: '메뉴' })
 
-/** 본문 첫 제목의 상자와 겹치는 내비 상자(이름·단추·탭 상자·탭)의 목록. 크기가 0인 상자는 겹침이 아니다. */
+/**
+ * 본문에서 처음 보이는 것의 상자. 띠 없는 화면(작업 · 소개 · 서비스 준비 중)의 제목은 화면에서 숨긴 1px h1이라
+ * 제목만 재면 아무 내비 상자와도 겹치지 않아 공허하게 통과한다 — 가로세로 4px 넘는 첫 제목·문단·그림·링크·항목·단추를 잰다.
+ * (page.evaluate에 그대로 넘기는 함수라 바깥 값을 쓰지 않는다.)
+ */
+function firstBodyBox() {
+  for (const el of document.querySelectorAll('main h1, main h2, main h3, main p, main img, main a, main li, main button')) {
+    const r = el.getBoundingClientRect()
+    if (r.width > 4 && r.height > 4) return { tag: el.tagName.toLowerCase(), left: r.left, right: r.right, top: r.top, bottom: r.bottom }
+  }
+  return null
+}
+
+/** 본문 첫 보이는 것의 상자와 겹치는 내비 상자(이름·단추·탭 상자·탭)의 목록. 크기가 0인 상자는 겹침이 아니다. */
 async function navBoxesOverFirstHeading(page: Page) {
-  return page.evaluate(() => {
-    const h1 = document.querySelector('main h1')
-    if (!h1) return { error: 'main h1 없음', over: [] as string[], navBoxes: 0 }
-    const h = h1.getBoundingClientRect()
+  const h = await page.evaluate(firstBodyBox)
+  if (!h) return { error: '본문에 보이는 것이 없다', over: [] as string[], navBoxes: 0 }
+  return page.evaluate((h) => {
     const boxes = [...document.querySelectorAll<HTMLElement>('.site-nav, .site-nav *')]
       .map((el) => ({ name: `${el.tagName.toLowerCase()}.${el.className}`, r: el.getBoundingClientRect() }))
       .filter(({ r }) => r.width > 0 && r.height > 0)
     const over = boxes
       .filter(({ r }) => r.left < h.right && r.right > h.left && r.top < h.bottom && r.bottom > h.top)
       .map(({ name, r }) => `${name} ${Math.round(r.top)}–${Math.round(r.bottom)}`)
-    return { error: h.width * h.height > 0 ? '' : '첫 제목 상자가 비었다', over, navBoxes: boxes.length }
-  })
+    return { error: '', over, navBoxes: boxes.length }
+  }, h)
 }
 
 async function expectNoOverlap(page: Page) {
@@ -53,7 +65,7 @@ test.describe('without javascript', () => {
   test.use({ javaScriptEnabled: false })
   for (const width of ALL_WIDTHS) {
     for (const path of PATHS) {
-      test(`${width}px ${path}: the first heading is not covered by any nav box`, async ({ page }) => {
+      test(`${width}px ${path}: the first visible content is not covered by any nav box`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 })
         await page.goto(path)
         await expectNoOverlap(page)
@@ -74,12 +86,13 @@ test.describe('without javascript', () => {
 test.describe('menu button and tab box, without javascript', () => {
   test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
 
-  test('keyboard: Enter opens, Tab reaches the first tab, Escape closes and returns focus to the button', async ({ page }) => {
+  test('keyboard: Enter opens, Tab reaches the first tab, Escape closes and returns focus to the button', async ({ page, browserName }) => {
     await page.goto('/')
     await menuButton(page).focus()
     await page.keyboard.press('Enter')
     await expect(tabs(page)).toBeVisible()
-    await page.keyboard.press('Tab')
+    // Safari는 기본 설정에서 Tab이 링크를 건너뛴다(Option+Tab이 링크로 간다) — 브라우저 기본 동작이다. WebKit에서는 Alt+Tab으로 같은 이동을 한다.
+    await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
     await expect(tabs(page).getByRole('link', { name: '서비스', exact: true })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(tabs(page)).toBeHidden()
@@ -121,13 +134,17 @@ test.describe('late hydration (bundles held past the guard)', () => {
   }
   /** 안전 장치가 js 클래스를 뗀 뒤 — 화면 코드는 아직 안 섰다. */
   async function waitUntilGuardFired(page: Page) {
-    await page.waitForFunction(() => !document.documentElement.classList.contains('js'), undefined, { timeout: GUARD_MS + 3000 })
+    await page.waitForFunction(() => !document.documentElement.classList.contains('js'), undefined, {
+      timeout: GUARD_MS + 3000,
+      // 기본(rAF) 폴링은 WebKit에서 그릴 것이 없는 쪽(소개 · 서비스 준비 중 · 블로그)이면 돌지 않아 시한을 넘긴다 — 시간 간격으로 본다. 제품의 3초는 그대로다.
+      polling: 100,
+    })
     expect(await page.evaluate(() => (window as unknown as { __hydrated?: boolean }).__hydrated)).toBeFalsy()
   }
 
   for (const width of NARROW_WIDTHS) {
     for (const path of PATHS) {
-      test(`${width}px ${path}: after the guard fired the first heading is not covered by any nav box`, async ({ page }) => {
+      test(`${width}px ${path}: after the guard fired the first visible content is not covered by any nav box`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 })
         const release = await holdBundles(page)
         await page.goto(path, { waitUntil: 'domcontentloaded' })
@@ -178,7 +195,7 @@ test.describe('browser that does not know popover', () => {
 
   for (const width of NARROW_WIDTHS) {
     for (const path of PATHS) {
-      test(`${width}px ${path}: the nav sits in the flow and the first heading is not covered`, async ({ page }) => {
+      test(`${width}px ${path}: the nav sits in the flow and the first visible content is not covered`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 })
         await withoutPopoverSupport(page)
         await page.goto(path)
@@ -196,11 +213,10 @@ test.describe('browser that does not know popover', () => {
       await expect(tabs(page).getByRole('link', { name, exact: true })).toBeVisible()
     }
     expect(await page.locator('.site-nav').evaluate((el) => getComputedStyle(el).position)).not.toBe('fixed')
-    const { navBottom, h1Top } = await page.evaluate(() => ({
-      navBottom: document.querySelector('.site-nav')!.getBoundingClientRect().bottom,
-      h1Top: document.querySelector('main h1')!.getBoundingClientRect().top,
-    }))
-    expect(h1Top).toBeGreaterThanOrEqual(navBottom)
+    const navBottom = await page.evaluate(() => document.querySelector('.site-nav')!.getBoundingClientRect().bottom)
+    const first = await page.evaluate(firstBodyBox)
+    expect(first).not.toBeNull()
+    expect(first!.top).toBeGreaterThanOrEqual(navBottom)
   })
 })
 

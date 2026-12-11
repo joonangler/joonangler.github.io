@@ -47,7 +47,7 @@ describe('lists whose bullets are removed keep their list role', () => {
       render(<SiteFooter />),
       render(<ServiceSections service={alpha} body={null} works={works} />),
       render(<WorkSections work={getWorkBySlug('one')!} body={null} />),
-      render(<AboutSections roles={aboutRoles(1, 1)} channels={getChannels()} />),
+      render(<AboutSections roles={aboutRoles(1)} channels={getChannels()} />),
     ]
     const missing: string[] = []
     const seen = new Set<string>()

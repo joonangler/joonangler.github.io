@@ -25,14 +25,14 @@ const gh: Channel = { id: 'github', name: 'GitHub', href: 'https://github.com/ex
 
 describe('AboutSections', () => {
   it('draws the intro and the four sections in order', () => {
-    render(<AboutSections roles={aboutRoles(1, 1)} channels={[gh]} />)
+    render(<AboutSections roles={aboutRoles(1)} channels={[gh]} />)
     expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['하는 일', 'AI를 쓰는 방식', '다루는 기술', '채널'])
     expect(screen.getByText(ABOUT_PAGE.intro[0])).toBeTruthy()
     expect(screen.getByText(ABOUT_PAGE.intro[1])).toBeTruthy()
     expect(screen.getByText(ABOUT_PAGE.ai)).toBeTruthy()
   })
   it('keeps each role one sentence run: bold lead, then the body', () => {
-    const { container } = render(<AboutSections roles={aboutRoles(1, 1)} channels={[gh]} />)
+    const { container } = render(<AboutSections roles={aboutRoles(1)} channels={[gh]} />)
     const items = [...container.querySelectorAll('.about-roles > li')]
     expect(items.map((li) => li.textContent)).toEqual([
       '만들어 운영합니다. 생각한 것을 서비스로 만들어 내놓고, 내놓은 뒤에도 직접 운영합니다. 지금 운영 중인 것은 수온 지도 서비스 온도비치입니다.',
@@ -42,7 +42,7 @@ describe('AboutSections', () => {
     expect(items.map((li) => li.querySelector('strong')?.textContent)).toEqual(['만들어 운영합니다.', '일을 맡습니다.', '기록합니다.'])
   })
   it('lists the stack and the channel line as written', () => {
-    const { container } = render(<AboutSections roles={aboutRoles(1, 1)} channels={[gh]} />)
+    const { container } = render(<AboutSections roles={aboutRoles(1)} channels={[gh]} />)
     expect([...container.querySelectorAll('.work-stack li')].map((li) => li.textContent).join(', ')).toBe(
       'Next.js, React, TypeScript, Tailwind CSS, MapLibre, PostgreSQL(PostGIS)',
     )
@@ -57,12 +57,12 @@ describe('AboutSections', () => {
     ])
   })
   it('has no channel section without channels', () => {
-    render(<AboutSections roles={aboutRoles(1, 1)} channels={[]} />)
+    render(<AboutSections roles={aboutRoles(1)} channels={[]} />)
     expect(screen.queryByRole('heading', { name: '채널' })).toBeNull()
     expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3) // 다른 구역은 남는다 — 0개로 통과하지 않게
   })
   it('does not scroll-reveal the first-screen section, and does the rest', () => {
-    render(<AboutSections roles={aboutRoles(1, 1)} channels={[gh]} />)
+    render(<AboutSections roles={aboutRoles(1)} channels={[gh]} />)
     const t = screen.getAllByRole('heading', { level: 2 })
     expect(t.map((h) => h.classList.contains('reveal'))).toEqual([false, true, true, true])
   })
@@ -86,21 +86,25 @@ describe('about page', () => {
     expect(screen.getByText('기록합니다.')).toBeTruthy()
     expect(screen.queryByText('기록하려 합니다.')).toBeNull()
   })
-  it('writes the pending take line on a build with no service', async () => {
-    vi.stubEnv('SERVICES_DIR', emptyDir('no-services-'))
-    render(await AboutPage())
-    expect(screen.getByText(ABOUT_PAGE.roles.takeUpcoming.body.text)).toBeTruthy()
-    expect(screen.queryByText(ABOUT_PAGE.roles.take.body.text)).toBeNull()
+  // 서비스가 있든 없든 같은 한 문장이다 — 서비스 수로 가르던 판은 없다
+  it.each([
+    ['a build with no service', () => emptyDir('no-services-')],
+    ['the fixture services', () => path.join(__dirname, '../fixtures/services')],
+  ])('writes the one take sentence on %s', async (_, dir) => {
+    vi.stubEnv('SERVICES_DIR', dir())
+    const { container } = render(await AboutPage())
+    const take = [...container.querySelectorAll('.about-roles > li')][1]
+    expect(take.textContent).toBe('일을 맡습니다. 홈페이지를 새로 만들고, 운영 중인 홈페이지의 수정 · 오류 해결 · 유지보수를 맡습니다.')
   })
-  it('writes the take line when services exist', async () => {
-    render(await AboutPage()) // 기본 SERVICES_DIR = fixtures(둘)
-    expect(screen.getByText(ABOUT_PAGE.roles.take.body.text)).toBeTruthy()
-    expect(screen.queryByText(ABOUT_PAGE.roles.takeUpcoming.body.text)).toBeNull()
-  })
-  it('heads the page with the band title and lead', async () => {
-    render(await AboutPage())
-    expect(screen.getByRole('heading', { level: 1 }).textContent).toBe('소개')
-    expect(screen.getByText('혼자서, AI와 함께, 어디까지')).toBeTruthy()
+  // 띠를 없앴다 — 제목은 화면에서 숨긴 h1로 남아 제목 구조를 지키고, 띠의 한 문장은 화면에서 빠진다
+  it('keeps the title as the one hidden h1 and draws no band', async () => {
+    const { container } = render(await AboutPage())
+    const h1 = screen.getAllByRole('heading', { level: 1 })
+    expect(h1.map((h) => h.textContent)).toEqual(['소개'])
+    expect(h1[0].classList.contains('sr-only')).toBe(true)
+    expect(container.querySelector('.page-band')).toBeNull()
+    expect(container.querySelector('canvas')).toBeNull()
+    expect(screen.queryByText('혼자서, AI와 함께, 어디까지')).toBeNull()
   })
   it('describes the page with the first intro sentence', () => {
     expect(generateMetadata().description).toBe('Joonangler는 웹과 앱을 만들어 내놓고 운영하는 한 사람의 이름입니다.')

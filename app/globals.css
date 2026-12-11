@@ -544,55 +544,6 @@
       mask-image: linear-gradient(to top, rgb(0 0 0 / 0.26) 34%, #000 82%);
     }
   }
-
-  .dot-pause {
-    position: absolute;
-    right: var(--pad);
-    bottom: 24px;
-    z-index: 2;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    height: 40px;
-    padding: 0 14px 0 12px;
-    border: 0;
-    border-radius: 999px;
-    background: var(--surface);
-    color: var(--ink-2);
-    font: inherit;
-    font-size: 14px;
-    cursor: pointer;
-    box-shadow: var(--ring-shadow);
-    transition:
-      color 150ms ease,
-      transform 160ms var(--ease-out);
-    animation: site-fade 600ms ease 700ms both;
-  }
-  .dot-pause:active {
-    transform: scale(0.97);
-  }
-  .dot-pause svg {
-    width: 14px;
-    height: 14px;
-  }
-  .dot-pause:focus-visible {
-    outline: 2px solid var(--ink);
-    outline-offset: 3px;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .dot-pause:hover {
-      color: var(--ink);
-    }
-  }
-  @media (max-width: 860px) {
-    .dot-pause {
-      height: 44px;
-    }
-  }
-  /* 자바스크립트가 없으면 캔버스가 비어 있으므로 단추도 감춘다 */
-  html:not(.js) .dot-pause {
-    display: none;
-  }
 }
 
 /* ===== 홈 첫 화면 (계획 부록 C) ===== */
@@ -697,9 +648,8 @@
       animation: fade 300ms ease both;
       animation-delay: 0ms;
     }
-    /* 정지 화면이 곧바로 서도록 캔버스와 멈춤 단추도 짧게 나타난다(시안은 1600ms·700ms 뒤 600ms) */
-    .dot-canvas,
-    .dot-pause {
+    /* 정지 화면이 곧바로 서도록 캔버스도 짧게 나타난다(시안은 1600ms 뒤) */
+    .dot-canvas {
       animation: fade 300ms ease both;
     }
   }
@@ -833,6 +783,11 @@
   }
   .works--single {
     grid-template-columns: minmax(0, 1fr);
+  }
+  /* 홈과 작업 목록의 카드 둘: 같은 폭, 같은 행에서 같은 높이(늘어난다). 좁은 화면은 아래 860px 규칙으로 한 줄에 하나가 된다 */
+  .works--equal {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
   }
   /* 작업 목록 쪽: 띠 아래 격자 위 여백(서비스 목록의 .services-cards와 같다) */
   .work-list {
@@ -1077,6 +1032,42 @@
     letter-spacing: -0.01em;
     color: var(--ink-2);
     text-wrap: pretty;
+  }
+
+  /* 띠가 없는 화면(서비스 준비 중 · 작업 목록 · 소개): 떠 있는 내비 아래로 내용을 내린다. 띠의 위 여백(112px)과 같다 */
+  .page-clear {
+    padding-top: 112px;
+  }
+
+  /* 서비스가 0건일 때: 띠 대신 제목 · 한 문장 · 문의 한 줄이 글로만 선다. 제목과 한 문장은 띠와 같은 크기 */
+  .services-pending {
+    padding-top: clamp(24px, 6vw, 72px);
+    padding-bottom: clamp(88px, 12vw, 150px);
+  }
+  .services-pending h1 {
+    margin: 0;
+    font-size: clamp(40px, 6vw, 80px);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.04em;
+    color: var(--ink);
+  }
+  .services-pending__lead,
+  .services-pending__contact {
+    margin: 0;
+    max-width: 30em;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .services-pending__lead {
+    margin-top: 20px;
+    font-size: clamp(17px, 1.5vw, 20px);
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+  }
+  .services-pending__contact {
+    margin-top: clamp(36px, 5vw, 56px);
+    font-size: 16px;
   }
 
   /* 작업 사례 띠의 표시: 카드의 .card-tag와 같은 크기·색, 제목 위 한 줄 */
@@ -1532,21 +1523,6 @@
     color: var(--ink-2);
     font-size: 16px;
   }
-  .contact-hints {
-    margin-top: clamp(56px, 8vw, 96px);
-  }
-  .contact-hints h2 {
-    margin: 0 0 clamp(20px, 3vw, 32px);
-    font-size: clamp(22px, 2.4vw, 30px);
-    font-weight: 600;
-    letter-spacing: -0.03em;
-    color: var(--ink);
-  }
-  .contact-main > .site-wrap > p {
-    margin: 32px 0 0;
-    max-width: 32em;
-    color: var(--ink-2);
-  }
   .contact-main__channels {
     margin-top: 28px;
   }
@@ -1628,8 +1604,7 @@
   .step-list p,
   .card-meta p,
   .price-scope,
-  .faq dd,
-  .contact-consult {
+  .faq dd {
     text-wrap: pretty;
   }
 }

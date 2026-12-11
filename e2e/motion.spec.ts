@@ -12,8 +12,9 @@ test.describe('reduced motion', () => {
     expect(a.equals(b)).toBe(true)
   })
 
-  test('the work list band canvas stands still', async ({ page }) => {
-    await page.goto('/work/')
+  // 점 배경이 남은 띠: 문의와 작업 사례. 작업 목록 · 서비스 준비 중 · 소개는 띠를 없애 캔버스가 없다
+  test('the contact band canvas stands still', async ({ page }) => {
+    await page.goto('/contact/')
     await page.waitForTimeout(800)
     const a = await page.locator('canvas').first().screenshot()
     await page.waitForTimeout(1000)
@@ -39,18 +40,9 @@ test.describe('reduced motion', () => {
     }
   })
 
-  // 서비스가 0건인 「준비 중」 쪽도 같은 띠 — 멈춤과 움직임을 짝으로 잰다(멈춤만 재면 캔버스가 아무것도 안 그려도 통과한다)
-  test('the services list band canvas stands still', async ({ page }) => {
-    await page.goto('/services/')
-    await page.waitForTimeout(800)
-    const a = await page.locator('canvas').first().screenshot()
-    await page.waitForTimeout(1000)
-    const b = await page.locator('canvas').first().screenshot()
-    expect(a.equals(b)).toBe(true)
-  })
-
-  test('the about band canvas stands still', async ({ page }) => {
-    await page.goto('/about/')
+  // 멈춤과 움직임을 짝으로 잰다(멈춤만 재면 캔버스가 아무것도 안 그려도 통과한다)
+  test('the work case band canvas stands still', async ({ page }) => {
+    await page.goto('/work/homepage/')
     await page.waitForTimeout(800)
     const a = await page.locator('canvas').first().screenshot()
     await page.waitForTimeout(1000)
@@ -81,24 +73,16 @@ test('without reduced motion the canvas moves', async ({ page }) => {
   expect(a.equals(await page.locator('canvas').first().screenshot())).toBe(false)
 })
 
-test('without reduced motion the work list band canvas moves', async ({ page }) => {
-  await page.goto('/work/')
+test('without reduced motion the contact band canvas moves', async ({ page }) => {
+  await page.goto('/contact/')
   await page.waitForTimeout(800)
   const a = await page.locator('canvas').first().screenshot()
   await page.waitForTimeout(1000)
   expect(a.equals(await page.locator('canvas').first().screenshot())).toBe(false)
 })
 
-test('without reduced motion the services list band canvas moves', async ({ page }) => {
-  await page.goto('/services/')
-  await page.waitForTimeout(800)
-  const a = await page.locator('canvas').first().screenshot()
-  await page.waitForTimeout(1000)
-  expect(a.equals(await page.locator('canvas').first().screenshot())).toBe(false)
-})
-
-test('without reduced motion the about band canvas moves', async ({ page }) => {
-  await page.goto('/about/')
+test('without reduced motion the work case band canvas moves', async ({ page }) => {
+  await page.goto('/work/homepage/')
   await page.waitForTimeout(800)
   const a = await page.locator('canvas').first().screenshot()
   await page.waitForTimeout(1000)
@@ -137,6 +121,6 @@ test.describe('without javascript', () => {
     expect(await w.evaluate((el) => getComputedStyle(el).animationName)).toBe('none')
     expect(await w.evaluate((el) => getComputedStyle(el).opacity)).toBe('1')
     await expect(page.getByText('AI와 함께 답을 찾아가며, 그 과정을 기록으로 남깁니다.')).toBeVisible()
-    await expect(page.locator('.dot-pause')).toBeHidden()
+    await expect(page.locator('.dot-pause')).toHaveCount(0)
   })
 })

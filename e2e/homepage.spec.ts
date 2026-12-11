@@ -9,14 +9,11 @@ test.describe('Homepage', () => {
     await expect(page.getByText('AI와 함께 답을 찾아가며, 그 과정을 기록으로 남깁니다.')).toBeVisible()
   })
 
-  test('has the site nav, a decorative canvas and a pause button', async ({ page }) => {
+  test('has the site nav and a decorative canvas, and no pause button', async ({ page }) => {
     await page.goto('/')
     await expect(page.getByRole('navigation').first()).toBeVisible()
     expect(await page.locator('canvas').first().getAttribute('aria-hidden')).toBe('true')
-    const pause = page.getByRole('button', { name: '배경 멈춤' })
-    await expect(pause).toBeVisible()
-    await pause.click()
-    await expect(page.getByRole('button', { name: '배경 재생' })).toHaveAttribute('aria-pressed', 'true')
+    await expect(page.getByRole('button', { name: /배경|멈춤|재생/ })).toHaveCount(0)
   })
 
   test('the hero is not hidden under the floating nav', async ({ page }) => {

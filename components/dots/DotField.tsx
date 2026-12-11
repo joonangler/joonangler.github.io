@@ -1,6 +1,6 @@
 'use client'
 
-import { useEffect, useRef, useState, type RefObject } from 'react'
+import { useEffect, useRef, type RefObject } from 'react'
 import { buildShapes, type ShapePoint } from '@/lib/dots/shapes'
 import { PHASE_MS, advance, createTimeline, freeze, moveProgress, stillShape, type Timeline } from '@/lib/dots/motion'
 import {
@@ -18,7 +18,6 @@ import {
   updateTargets,
   type FormPoint,
 } from '@/lib/dots/field'
-import { PauseButton } from './PauseButton'
 
 interface DotFieldProps {
   mode: 'shapes' | 'plain'
@@ -31,20 +30,11 @@ const rng = Math.random
 
 /**
  * 부모를 채우는 점 무리 캔버스. 계산은 `lib/dots`, 여기는 캔버스·rAF·관찰자만 쥔다.
- * 프레임 상태는 effect 안의 지역 값(렌더와 무관)에, 멈춤 단추만 React 상태에 둔다.
- * 돌리는 조건: 보임 && !멈춤 && !모션줄이기 && 탭이 보임.
+ * 프레임 상태는 effect 안의 지역 값(렌더와 무관)에 둔다 — React 상태는 없다.
+ * 돌리는 조건: 보임 && !모션줄이기 && 탭이 보임.
  */
 export function DotField({ mode, mask, slotRef }: DotFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const [paused, setPaused] = useState(false)
-  const pausedRef = useRef(false)
-  const syncRef = useRef<(() => void) | null>(null)
-
-  useEffect(() => {
-    pausedRef.current = paused
-    syncRef.current?.()
-  }, [paused])
-
   useEffect(() => {
     const canvas = canvasRef.current
     const host = canvas?.parentElement
@@ -151,7 +141,7 @@ export function DotField({ mode, mask, slotRef }: DotFieldProps) {
     }
 
     function sync() {
-      const should = visible && !pausedRef.current && !reduce.matches && document.visibilityState === 'visible'
+      const should = visible && !reduce.matches && document.visibilityState === 'visible'
       cancelAnimationFrame(raf)
       raf = 0
       if (reduce.matches && fp.length && !timeline.still) {
@@ -221,7 +211,6 @@ export function DotField({ mode, mask, slotRef }: DotFieldProps) {
     })
 
     resize(true)
-    syncRef.current = sync
     observer.observe(host)
     host.addEventListener('pointermove', onPointer)
     document.addEventListener('visibilitychange', sync)
@@ -231,7 +220,6 @@ export function DotField({ mode, mask, slotRef }: DotFieldProps) {
 
     return () => {
       cancelAnimationFrame(raf)
-      syncRef.current = null
       observer.disconnect()
       host.removeEventListener('pointermove', onPointer)
       document.removeEventListener('visibilitychange', sync)
@@ -240,10 +228,5 @@ export function DotField({ mode, mask, slotRef }: DotFieldProps) {
     }
   }, [mode, slotRef])
 
-  return (
-    <>
-      <canvas ref={canvasRef} aria-hidden="true" className={`dot-canvas dot-mask-${mask}`} />
-      <PauseButton paused={paused} onToggle={() => setPaused((p) => !p)} />
-    </>
-  )
+  return <canvas ref={canvasRef} aria-hidden="true" className={`dot-canvas dot-mask-${mask}`} />
 }
