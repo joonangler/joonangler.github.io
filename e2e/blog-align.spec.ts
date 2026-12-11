@@ -158,3 +158,65 @@ test.describe('구역 머리', () => {
     await expect(tabs.filter({ hasText: /^글$/ })).toHaveAttribute('aria-current', 'page')
   })
 })
+
+// 키보드 초점: 사이트 카드 · 사이트 작은 링크에서 읽은 초점 모양과 블로그 쪽 모양이 같다.
+// 올림 · 초점은 재기 전에 잡힌 요소의 href · class를 확인한다(구역 머리의 탭이 같은 href 접두를 가진다).
+test.describe('키보드 초점', () => {
+  const ring = (loc: ReturnType<import('@playwright/test').Page['locator']>) =>
+    loc.evaluate((el) => {
+      ;(el as HTMLElement).focus()
+      const cs = getComputedStyle(el)
+      return {
+        matches: el.matches(':focus-visible'),
+        style: cs.outlineStyle,
+        width: cs.outlineWidth,
+        color: cs.outlineColor,
+        offset: cs.outlineOffset,
+        radius: cs.borderTopLeftRadius,
+      }
+    })
+
+  test('post card, series card and the blog tabs take the site focus look', async ({ page }) => {
+    await page.goto('/work/')
+    await settle(page)
+    const siteCard = await ring(page.locator('main a.card').first())
+    expect(siteCard.matches, 'site card shows the focus ring').toBe(true)
+    expect(siteCard.style).toBe('solid')
+    await page.goto('/')
+    await settle(page)
+    const siteLink = await ring(page.locator('main a.home-more').first())
+    expect(siteLink.matches).toBe(true)
+
+    await page.goto('/posts/')
+    await settle(page)
+    const postLoc = page.locator('main a.blog-card').first()
+    expect(await postLoc.getAttribute('href')).not.toBe('/posts/') // 구역 머리의 탭이 아니라 글 카드다
+    expect(await postLoc.locator('h2').count()).toBe(1)
+    const post = await ring(postLoc)
+    expect(post.matches).toBe(true)
+    expect(post).toEqual(siteCard)
+
+    await page.goto('/series/')
+    await settle(page)
+    const seriesLoc = page.locator('main a.blog-card').first()
+    expect(await seriesLoc.getAttribute('href')).not.toBe('/series/')
+    expect(await seriesLoc.locator('h3').count()).toBe(1)
+    expect(await ring(seriesLoc)).toEqual(siteCard)
+
+    // 구역 머리 링크 — 사이트의 작은 링크(.home-more)와 같다
+    const tab = await ring(page.locator('nav[aria-label="블로그"] a').nth(1))
+    expect(tab.matches).toBe(true)
+    expect(tab).toEqual(siteLink)
+  })
+
+  test('the pagination and tag link rings stay as they were (white ring, black gap)', async ({ page }) => {
+    await page.goto('/posts/')
+    await settle(page)
+    const shadow = await page.locator('nav[aria-label="페이지 이동"] a').first().evaluate((el) => {
+      ;(el as HTMLElement).focus()
+      return getComputedStyle(el).boxShadow
+    })
+    expect(shadow).toContain('rgb(255, 255, 255)')
+    expect(shadow).toMatch(/rgb\(0, 0, 0\) 0px 0px 0px 2px/)
+  })
+})

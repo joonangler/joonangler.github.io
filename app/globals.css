@@ -1590,6 +1590,7 @@
 /* ===== 새 화면의 키보드 초점과 누르는 자리, 짧은 글의 줄바꿈 (다듬기 검토) ===== */
 @layer components {
   .card:focus-visible,
+  .blog-card:focus-visible,
   .btn:focus-visible,
   .home-more:focus-visible,
   .log-row:focus-visible,
@@ -1603,6 +1604,10 @@
   }
   .log-row:focus-visible {
     border-radius: 6px;
+  }
+  /* 블로그 글 카드 · 시리즈 카드: 링크가 모서리 둥근 카드(24px)를 감싸므로 초점 테두리가 카드 모서리를 따라가게 한다 */
+  .blog-card:focus-visible {
+    border-radius: 24px;
   }
   .home-more:focus-visible,
   .email-copy__address:focus-visible,

@@ -17,7 +17,7 @@ interface PostCardProps {
  */
 export function PostCard({ post }: PostCardProps) {
   return (
-    <Link href={`/posts/${post.slug}`} className="block">
+    <Link href={`/posts/${post.slug}`} className="blog-card block">
       <Card hover className="flex h-full flex-col overflow-hidden">
         {/* Cover Image */}
         {post.coverImage ? (

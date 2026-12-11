@@ -15,13 +15,22 @@ function focusSelectors(): string[] {
 }
 
 describe('글 목록 오류 화면', () => {
-  it('retry button takes the site focus rule instead of its own ring', () => {
+  it('retry button is the site button (pill, primary) and takes the site focus rule instead of its own ring', () => {
     vi.spyOn(console, 'error').mockImplementation(() => {})
     render(<PostsError error={new Error('x')} reset={() => {}} />)
     const button = screen.getByRole('button', { name: '다시 시도' })
-    const hook = button.className.split(/\s+/).find((c) => c.startsWith('posts-error'))
+    const classes = button.className.split(/\s+/)
+    expect(classes).toContain('btn')
+    expect(classes).toContain('btn-primary')
+    const hook = classes.find((c) => c.startsWith('posts-error'))
     expect(hook).toBeTruthy()
     expect(focusSelectors()).toContain(`.${hook}:focus-visible`)
-    expect(button.className).not.toMatch(/ring|outline-hidden/)
+    expect(button.className).not.toMatch(/ring|outline-hidden|rounded-md|bg-primary/)
+  })
+})
+
+describe('블로그 카드의 초점', () => {
+  it('card links are in the site focus list', () => {
+    expect(focusSelectors()).toContain('.blog-card:focus-visible')
   })
 })

@@ -26,7 +26,7 @@ export default function PostsError({
         <button
           type="button"
           onClick={reset}
-          className="posts-error__retry inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          className="btn btn-primary posts-error__retry"
         >
           다시 시도
         </button>
