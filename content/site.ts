@@ -44,12 +44,9 @@ export const WORK_PAGE: { title: '작업' } = {
   title: '작업',
 }
 
-export const CONTACT_PAGE: {
-  title: '문의'
-  lead: '하려는 일을 알려 주세요'
-} = {
+/** 문의 화면. 띠가 없는 화면이라 제목은 화면에서 숨긴 h1로만 남는다. */
+export const CONTACT_PAGE: { title: '문의' } = {
   title: '문의',
-  lead: '하려는 일을 알려 주세요',
 }
 
 /** 소개 「하는 일」의 한 항목 — 굵은 첫 문장과 그 뒤. 화면에서 한 문단으로 잇는다. */

@@ -1,10 +1,9 @@
 import { type Metadata } from 'next'
 import Link from 'next/link'
 import { getAllTags, getTagCloud } from '@/lib/tags'
-import { Container } from '@/components/layout/Container'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
-import { EmptyState } from '@/components/ui/EmptyState'
+import { BlogHead } from '@/components/blog/BlogHead'
 import { TagCloud } from '@/components/ui/TagCloud'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yourblog.com'
@@ -30,24 +29,19 @@ export default async function TagsPage() {
 
   if (tags.length === 0) {
     return (
-      <Container className="py-12">
-        <EmptyState message="아직 태그가 없습니다" />
-      </Container>
+      <div className="site-wrap blog-main">
+        <BlogHead title="태그" lead="아직 태그가 없습니다" />
+      </div>
     )
   }
 
   return (
-    <Container className="py-12">
+    <div className="site-wrap blog-main">
       {/* 헤더 */}
-      <div className="mb-12 text-center">
-        <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">태그</h1>
-        <p className="text-lg text-muted-foreground">
-          태그 {tags.length}개
-        </p>
-      </div>
+      <BlogHead title="태그" lead={`태그 ${tags.length}개`} />
 
       {/* 태그 클라우드 */}
-      <section className="mb-16">
+      <section className="blog-block">
         {/* <h2 className="mb-6 text-2xl font-semibold text-foreground">Tag Cloud</h2> */}
         <Card className="p-8">
           <TagCloud tags={tagCloud} />
@@ -55,7 +49,7 @@ export default async function TagsPage() {
       </section>
 
       {/* 전체 태그 목록 */}
-      <section className="mb-16">
+      <section className="blog-block">
         <h2 className="mb-6 text-2xl font-semibold text-foreground">모든 태그</h2>
         <div className="flex flex-wrap gap-3">
           {tags.map((tag) => (
@@ -158,6 +152,6 @@ export default async function TagsPage() {
           ))}
         </div>
       </section> */}
-    </Container>
+    </div>
   )
 }

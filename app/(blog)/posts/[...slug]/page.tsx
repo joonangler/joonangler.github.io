@@ -3,7 +3,6 @@ import { notFound } from 'next/navigation'
 import { getAllPosts, getPostBySlug } from '@/lib/posts'
 import { getSeriesNavigation } from '@/lib/series'
 // import { getRelatedPosts } from '@/lib/related-posts'
-import { Container } from '@/components/layout/Container'
 import { PostHeader } from '@/components/post/PostHeader'
 import { PostContent } from '@/components/post/PostContent'
 import { SeriesNavTop } from '@/components/post/SeriesNavTop'
@@ -101,7 +100,7 @@ export default async function PostPage({ params }: PostPageProps) {
     <>
       <JsonLd data={generateBlogPostingSchema(post, slugString)} />
       <JsonLd data={generateBreadcrumbSchema(breadcrumbItems)} />
-      <Container className="py-12">
+      <div className="site-wrap blog-main">
         {hasTOC ? (
           // TOC가 있는 경우: absolute 레이아웃
           <div className="mx-auto max-w-3xl">
@@ -159,7 +158,7 @@ export default async function PostPage({ params }: PostPageProps) {
             <Comments />
           </article>
         )}
-      </Container>
+      </div>
     </>
   )
 }

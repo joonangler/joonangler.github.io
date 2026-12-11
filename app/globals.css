@@ -1039,12 +1039,14 @@
     padding-top: 112px;
   }
 
-  /* 서비스가 0건일 때: 띠 대신 제목 · 한 문장 · 문의 한 줄이 글로만 선다. 제목과 한 문장은 띠와 같은 크기 */
+  /* 서비스가 0건일 때: 띠 대신 제목 · 한 문장 · 문의 한 줄이 글로만 선다. 제목과 한 문장은 띠와 같은 크기.
+     블로그 화면(.blog-head)의 제목과 그 밑 한 줄도 같은 규칙을 쓴다 — 선택자만 더해 값을 한 곳에 둔다 */
   .services-pending {
     padding-top: clamp(24px, 6vw, 72px);
     padding-bottom: clamp(88px, 12vw, 150px);
   }
-  .services-pending h1 {
+  .services-pending h1,
+  .blog-head h1 {
     margin: 0;
     font-size: clamp(40px, 6vw, 80px);
     font-weight: 600;
@@ -1053,13 +1055,15 @@
     color: var(--ink);
   }
   .services-pending__lead,
-  .services-pending__contact {
+  .services-pending__contact,
+  .blog-head__lead {
     margin: 0;
     max-width: 30em;
     color: var(--ink-2);
     text-wrap: pretty;
   }
-  .services-pending__lead {
+  .services-pending__lead,
+  .blog-head__lead {
     margin-top: 20px;
     font-size: clamp(17px, 1.5vw, 20px);
     line-height: 1.6;
@@ -1068,6 +1072,30 @@
   .services-pending__contact {
     margin-top: clamp(36px, 5vw, 56px);
     font-size: 16px;
+  }
+
+  /* 블로그 화면의 하위 길: 제목 위의 작은 글자 링크 한 줄. 링크 모양은 .home-more(아래 초점·누르는 자리 규칙 포함)를 그대로 쓴다.
+     첫 내용의 자리는 서비스 「준비 중」 화면의 제목과 같다(.page-clear 112px + 위 여백). 지금 있는 곳은 사이트 내비 탭처럼 글자색만 흰색 */
+  .blog-tabs {
+    display: flex;
+    gap: 24px;
+    margin-top: clamp(24px, 6vw, 72px);
+  }
+  .blog-tabs a[aria-current='page'] {
+    color: var(--ink);
+  }
+  /* 화면의 칸: 위는 하위 길 → 제목(제목 → 본문과 같은 값), 아래는 본문 끝 → 바닥글(서비스 「준비 중」 화면의 아래 여백과 같은 값) */
+  .blog-main {
+    padding-top: clamp(28px, 4vw, 48px);
+    padding-bottom: clamp(88px, 12vw, 150px);
+  }
+  /* 제목 → 본문. 제목만 있는 화면(빈 화면)은 뒤따르는 것이 없어 아래에 남는 여백이 없다 */
+  .blog-head + * {
+    margin-top: clamp(28px, 4vw, 48px);
+  }
+  /* 구역 사이: 사이트의 .home-block과 같은 값(아래 홈 구역 규칙의 위 여백) */
+  .blog-block + .blog-block {
+    padding-top: clamp(88px, 13vw, 168px);
   }
 
   /* 작업 사례 띠의 표시: 카드의 .card-tag와 같은 크기·색, 제목 위 한 줄 */
@@ -1484,8 +1512,9 @@
 
 /* ===== 문의 (설계 §10) ===== */
 @layer components {
+  /* 띠가 없는 화면이라 작업 목록 · 소개와 같은 값이다(.page-clear 112px 아래 첫 내용의 자리) */
   .contact-main {
-    padding-top: clamp(48px, 7vw, 88px);
+    padding-top: clamp(40px, 6vw, 72px);
   }
   .email-copy {
     display: flex;
@@ -1562,6 +1591,7 @@
 /* ===== 새 화면의 키보드 초점과 누르는 자리, 짧은 글의 줄바꿈 (다듬기 검토) ===== */
 @layer components {
   .card:focus-visible,
+  .blog-card:focus-visible,
   .btn:focus-visible,
   .home-more:focus-visible,
   .log-row:focus-visible,
@@ -1575,6 +1605,10 @@
   }
   .log-row:focus-visible {
     border-radius: 6px;
+  }
+  /* 블로그 글 카드 · 시리즈 카드: 링크가 모서리 둥근 카드(24px)를 감싸므로 초점 테두리가 카드 모서리를 따라가게 한다 */
+  .blog-card:focus-visible {
+    border-radius: 24px;
   }
   .home-more:focus-visible,
   .email-copy__address:focus-visible,

@@ -1,7 +1,6 @@
 'use client'
 
 import { useEffect } from 'react'
-import { Container } from '@/components/layout/Container'
 
 export default function PostsError({
   error,
@@ -16,7 +15,7 @@ export default function PostsError({
   }, [error])
 
   return (
-    <Container className="py-12">
+    <div className="site-wrap blog-main">
       <div className="text-center">
         <h2 className="text-2xl font-bold text-foreground mb-4">
           글을 불러오는 중 오류가 발생했습니다
@@ -27,11 +26,11 @@ export default function PostsError({
         <button
           type="button"
           onClick={reset}
-          className="posts-error__retry inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
+          className="btn btn-primary posts-error__retry"
         >
           다시 시도
         </button>
       </div>
-    </Container>
+    </div>
   )
 }

@@ -1,8 +1,7 @@
 import { type Metadata } from 'next'
 import { getAllSeries, isSeriesCompleted } from '@/lib/series'
-import { Container } from '@/components/layout/Container'
-import { EmptyState } from '@/components/ui/EmptyState'
 import { SeriesCard } from '@/components/series/SeriesCard'
+import { BlogHead } from '@/components/blog/BlogHead'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yourblog.com'
 
@@ -24,9 +23,9 @@ export default async function SeriesPage() {
 
   if (allSeries.length === 0) {
     return (
-      <Container className="py-12">
-        <EmptyState message="아직 시리즈가 없습니다" />
-      </Container>
+      <div className="site-wrap blog-main">
+        <BlogHead title="시리즈" lead="아직 시리즈가 없습니다" />
+      </div>
     )
   }
 
@@ -35,16 +34,11 @@ export default async function SeriesPage() {
   const completedSeries = allSeries.filter((s) => isSeriesCompleted(s))
 
   return (
-    <Container className="py-12">
+    <div className="site-wrap blog-main">
       {/* 헤더 */}
-      <div className="mb-12 text-center">
-        <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">시리즈</h1>
-        <p className="text-lg text-muted-foreground">
-          시리즈 {allSeries.length}개
-        </p>
-      </div>
+      <BlogHead title="시리즈" lead={`시리즈 ${allSeries.length}개`} />
 
-      <section className="mb-16">
+      <section>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             {allSeries.map((series) => (
               <SeriesCard key={series.slug} series={series} />
@@ -79,6 +73,6 @@ export default async function SeriesPage() {
           </div>
         </section>
       )} */}
-    </Container>
+    </div>
   )
 }

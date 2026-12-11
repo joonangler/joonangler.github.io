@@ -2,7 +2,6 @@ import { type Metadata } from 'next'
 import Link from 'next/link'
 import { Suspense } from 'react'
 import { getAllPosts } from '@/lib/posts'
-import { Container } from '@/components/layout/Container'
 import { SearchInterface } from '@/components/search/SearchInterface'
 import { SEARCH_PAGE } from '@/content/site'
 
@@ -38,11 +37,11 @@ export default async function SearchPage() {
   const posts = await getAllPosts()
 
   return (
-    <Container className="py-12">
+    <div className="site-wrap blog-main">
       <Suspense fallback={<SearchFallback />}>
         <SearchInterface posts={posts} />
       </Suspense>
-    </Container>
+    </div>
   )
 }
 
@@ -55,18 +54,18 @@ export default async function SearchPage() {
 function SearchFallback() {
   return (
     <div className="min-h-[60vh]">
-      <div className="mb-8 text-center">
-        <h1 className="mb-4 text-4xl font-bold text-balance">검색</h1>
-        <p className="hidden text-muted-foreground [.js_&]:block">로딩 중...</p>
+      <div className="blog-head">
+        <h1 className="text-balance">검색</h1>
+        <p className="blog-head__lead hidden [.js_&]:block">로딩 중...</p>
         <div className="[.js_&]:hidden">
-          <p className="text-muted-foreground">{SEARCH_PAGE.scriptHelp.text}</p>
-          <p className="mt-4 flex justify-center gap-6 text-foreground">
+          <p className="blog-head__lead">{SEARCH_PAGE.scriptHelp.text}</p>
+          <p className="mt-4 flex gap-6 text-foreground">
             <Link href="/tags/" className="underline decoration-ink-3 underline-offset-4">태그</Link>
             <Link href="/series/" className="underline decoration-ink-3 underline-offset-4">시리즈</Link>
           </p>
         </div>
       </div>
-      <div className="mx-auto mb-8 hidden max-w-2xl [.js_&]:block">
+      <div className="mb-8 hidden max-w-2xl [.js_&]:block">
         <div className="h-10 w-full animate-pulse rounded-lg bg-muted" />
       </div>
     </div>

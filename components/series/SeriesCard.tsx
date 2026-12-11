@@ -26,7 +26,7 @@ export function SeriesCard({ series }: SeriesCardProps) {
   const totalMinutes = series.totalReadingTime
 
   return (
-    <Link href={`/series/${encodeURIComponent(series.slug)}`} className="group">
+    <Link href={`/series/${encodeURIComponent(series.slug)}`} className="blog-card group">
       <Card hover className="h-full overflow-hidden">
         {/* 커버 이미지 */}
         {series.coverImage ? (

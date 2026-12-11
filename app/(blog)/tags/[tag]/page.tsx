@@ -2,8 +2,8 @@ import { type Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getAllTags } from '@/lib/tags'
 import { getPostsByTag } from '@/lib/posts'
-import { Container } from '@/components/layout/Container'
 import { PostList } from '@/components/post/PostList'
+import { BlogHead } from '@/components/blog/BlogHead'
 import { Badge } from '@/components/ui/Badge'
 import { getPageMetadata } from '@/lib/seo'
 
@@ -52,20 +52,18 @@ export default async function TagPage({ params }: TagPageProps) {
   }
 
   return (
-    <Container className="py-12">
-      <div className="mb-8">
-        <div className="mb-4 flex items-center gap-3">
-          <h1 className="text-4xl font-bold text-balance text-foreground">태그:</h1>
+    <div className="site-wrap blog-main">
+      <BlogHead
+        title="태그:"
+        aside={
           <Badge variant="secondary" className="text-lg px-3 py-1">
             #{decodedTag}
           </Badge>
-        </div>
-        <p className="text-lg text-muted-foreground">
-          총 {posts.length}편의 글
-        </p>
-      </div>
+        }
+        lead={`총 ${posts.length}편의 글`}
+      />
 
       <PostList posts={posts} emptyMessage={`"${decodedTag}" 태그가 달린 글이 없습니다.`} />
-    </Container>
+    </div>
   )
 }
