@@ -2,6 +2,7 @@ import { type Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { getAllSeries, getSeriesInfo } from '@/lib/series'
 import { PostList } from '@/components/post/PostList'
+import { BlogHead } from '@/components/blog/BlogHead'
 import { getPageMetadata } from '@/lib/seo'
 
 interface SeriesPageProps {
@@ -57,14 +58,7 @@ export default async function SeriesPage({ params }: SeriesPageProps) {
 
   return (
     <div className="site-wrap py-12">
-      <div className="mb-8">
-        <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">
-          {seriesInfo.name}
-        </h1>
-        <p className="text-lg text-muted-foreground">
-          총 {seriesInfo.count}편의 글
-        </p>
-      </div>
+      <BlogHead className="mb-8" title={seriesInfo.name} lead={`총 ${seriesInfo.count}편의 글`} />
 
       <PostList
         posts={seriesInfo.posts}

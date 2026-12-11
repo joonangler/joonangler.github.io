@@ -3,6 +3,7 @@ import Link from 'next/link'
 import { getAllTags, getTagCloud } from '@/lib/tags'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
+import { BlogHead } from '@/components/blog/BlogHead'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { TagCloud } from '@/components/ui/TagCloud'
 
@@ -38,12 +39,7 @@ export default async function TagsPage() {
   return (
     <div className="site-wrap py-12">
       {/* 헤더 */}
-      <div className="mb-12 text-center">
-        <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">태그</h1>
-        <p className="text-lg text-muted-foreground">
-          태그 {tags.length}개
-        </p>
-      </div>
+      <BlogHead className="mb-12" title="태그" lead={`태그 ${tags.length}개`} />
 
       {/* 태그 클라우드 */}
       <section className="mb-16">

@@ -2,6 +2,7 @@ import { type Metadata } from 'next'
 import { getAllPosts } from '@/lib/posts'
 import { POSTS_PER_PAGE } from '@/lib/constants'
 import { PostList } from '@/components/post/PostList'
+import { BlogHead } from '@/components/blog/BlogHead'
 import { PostListWithPagination } from '@/components/post/PostListWithPagination'
 import { Suspense } from 'react'
 
@@ -26,15 +27,8 @@ export default async function PostsPage() {
   return (
     <div className="site-wrap py-12">
       {/* 헤더 */}
-      <div className="mb-8">
-        <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">글</h1>
-        {/* 글이 없으면 개수 줄을 그리지 않는다 — 아래 빈 상태 문장이 같은 말을 한다 */}
-        {allPosts.length > 0 && (
-          <p className="text-lg text-muted-foreground">
-            글 {allPosts.length}편
-          </p>
-        )}
-      </div>
+      {/* 글이 없으면 개수 줄을 그리지 않는다 — 아래 빈 상태 문장이 같은 말을 한다 */}
+      <BlogHead className="mb-8" title="글" lead={allPosts.length > 0 ? `글 ${allPosts.length}편` : undefined} />
 
       {/* 쪽 나눔이 포함된 글 목록 */}
       {/* 대기 자리는 정적 HTML에 그대로 남는다 — 스크립트가 꺼진 기기도 첫 쪽 글 카드를 본다.

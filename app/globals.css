@@ -1039,12 +1039,14 @@
     padding-top: 112px;
   }
 
-  /* 서비스가 0건일 때: 띠 대신 제목 · 한 문장 · 문의 한 줄이 글로만 선다. 제목과 한 문장은 띠와 같은 크기 */
+  /* 서비스가 0건일 때: 띠 대신 제목 · 한 문장 · 문의 한 줄이 글로만 선다. 제목과 한 문장은 띠와 같은 크기.
+     블로그 화면(.blog-head)의 제목과 그 밑 한 줄도 같은 규칙을 쓴다 — 선택자만 더해 값을 한 곳에 둔다 */
   .services-pending {
     padding-top: clamp(24px, 6vw, 72px);
     padding-bottom: clamp(88px, 12vw, 150px);
   }
-  .services-pending h1 {
+  .services-pending h1,
+  .blog-head h1 {
     margin: 0;
     font-size: clamp(40px, 6vw, 80px);
     font-weight: 600;
@@ -1053,13 +1055,15 @@
     color: var(--ink);
   }
   .services-pending__lead,
-  .services-pending__contact {
+  .services-pending__contact,
+  .blog-head__lead {
     margin: 0;
     max-width: 30em;
     color: var(--ink-2);
     text-wrap: pretty;
   }
-  .services-pending__lead {
+  .services-pending__lead,
+  .blog-head__lead {
     margin-top: 20px;
     font-size: clamp(17px, 1.5vw, 20px);
     line-height: 1.6;

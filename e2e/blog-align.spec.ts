@@ -1,11 +1,13 @@
 import { test, expect } from '@playwright/test'
 import { BLOG_PAGES } from './helpers/blog-pages'
-import { measureBlog, measureSite, near, settle } from './helpers/align'
+import { measureBlog, measureSite, near, settle, valuesOf } from './helpers/align'
 
 // 블로그 화면이 사이트 화면과 같은 폭 · 제목 · 머리 · 여백을 갖는지 — 같은 실행에서 두 화면을 재어 견준다.
 // 기준 값은 코드에 적지 않고 서비스 「준비 중」 화면(/services/)에서 읽는다. 글이 없는 화면은 blog-empty.spec.ts가 같은 도우미로 본다.
 
 const WIDTHS = [320, 390, 1440]
+// 보이는 페이지 제목이 있는 블로그 화면(글 상세는 글의 제목이라 이 규칙 밖이다)
+const TITLED = BLOG_PAGES.filter((p) => !p.startsWith('/posts/') || p === '/posts/')
 
 for (const width of WIDTHS) {
   test.describe(`${width}px`, () => {
@@ -22,6 +24,23 @@ for (const width of WIDTHS) {
         )
         expect(lines.length, `${path}: site columns in main`).toBeGreaterThanOrEqual(2) // 구역 머리의 칸과 화면의 칸
         for (const x of lines) expect(near(x, blog.footerNameLeft), `${path}: column starts at ${x}, footer name at ${blog.footerNameLeft}`).toBe(true)
+      })
+    }
+
+    for (const path of TITLED) {
+      test(`${path}: the title and the line under it take the site's values and sit on the left`, async ({ page }) => {
+        const site = await measureSite(page)
+        const blog = await measureBlog(page, path)
+        // 제목: 크기 · 굵기 · 자간 · 줄간격 · 색이 서비스 「준비 중」 화면의 제목과 같다
+        expect(blog.h1, `${path}: a visible h1`).not.toBeNull()
+        expect(valuesOf(blog.h1!), `${path}: h1 computed values`).toEqual(valuesOf(site.h1!))
+        // 정렬은 왼쪽 — 글자가 사이트 칸의 왼쪽 선에서 시작한다(가운데면 이 x가 어긋난다)
+        expect(['start', 'left'], `${path}: h1 align ${blog.h1!.textAlign}`).toContain(blog.h1!.textAlign)
+        expect(near(blog.h1!.left, blog.footerNameLeft), `${path}: h1 x ${blog.h1!.left} vs footer name x ${blog.footerNameLeft}`).toBe(true)
+        // 제목 밑 한 줄
+        expect(blog.lead, `${path}: a lead line under the h1`).not.toBeNull()
+        expect(valuesOf(blog.lead!), `${path}: lead computed values`).toEqual(valuesOf(site.lead!))
+        expect(['start', 'left'], `${path}: lead align ${blog.lead!.textAlign}`).toContain(blog.lead!.textAlign)
       })
     }
 

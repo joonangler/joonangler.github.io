@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react'
 import { useRouter, useSearchParams } from 'next/navigation'
 import { SearchBar } from '@/components/ui/SearchBar'
+import { BlogHead } from '@/components/blog/BlogHead'
 import { SearchResults } from './SearchResults'
 import { searchPosts } from '@/lib/search'
 import { debounce } from '@/lib/utils'
@@ -98,15 +99,10 @@ export function SearchInterface({ posts }: SearchInterfaceProps) {
   return (
     <div className="min-h-[60vh]">
       {/* Search Title */}
-      <div className="mb-8 text-center">
-        <h1 className="mb-4 text-4xl font-bold text-balance">검색</h1>
-        <p className="text-muted-foreground">
-          제목, 설명, 태그, 시리즈에서 검색할 수 있습니다
-        </p>
-      </div>
+      <BlogHead className="mb-8" title="검색" lead="제목, 설명, 태그, 시리즈에서 검색할 수 있습니다" />
 
       {/* Search Bar */}
-      <div className="mx-auto mb-8 max-w-2xl">
+      <div className="mb-8 max-w-2xl">
         <SearchBar
           onSearch={handleSearch}
           defaultValue={query}

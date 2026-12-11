@@ -2,6 +2,7 @@ import { type Metadata } from 'next'
 import { getAllSeries, isSeriesCompleted } from '@/lib/series'
 import { EmptyState } from '@/components/ui/EmptyState'
 import { SeriesCard } from '@/components/series/SeriesCard'
+import { BlogHead } from '@/components/blog/BlogHead'
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://yourblog.com'
 
@@ -36,12 +37,7 @@ export default async function SeriesPage() {
   return (
     <div className="site-wrap py-12">
       {/* 헤더 */}
-      <div className="mb-12 text-center">
-        <h1 className="mb-4 text-4xl font-bold text-balance text-foreground">시리즈</h1>
-        <p className="text-lg text-muted-foreground">
-          시리즈 {allSeries.length}개
-        </p>
-      </div>
+      <BlogHead className="mb-12" title="시리즈" lead={`시리즈 ${allSeries.length}개`} />
 
       <section className="mb-16">
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
