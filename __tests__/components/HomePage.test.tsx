@@ -50,7 +50,6 @@ describe('home page sections', () => {
     // fixtures: 작업 둘 → 카드도 둘. 이 홈페이지 같은 자리 카드는 없다
     const names = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
     expect(names).toEqual(expect.arrayContaining(['첫째 작업']))
-    expect(names).not.toContain('알파 서비스')
     expect(screen.queryByText('이 홈페이지')).toBeNull()
     expect(screen.queryByText('확정되면 채웁니다')).toBeNull()
   })

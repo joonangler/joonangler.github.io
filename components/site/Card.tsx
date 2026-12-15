@@ -6,7 +6,7 @@ const COVER_W = 1440
 const COVER_H = 900
 
 /**
- * 작업 카드. label이 있으면 제목 위에 작은 표시를 단다(작업 사례의 「직접 운영」). href가 없으면 링크가 아닌 div — 올림 효과도 없다.
+ * 작업 카드. label이 있으면 제목 위에 작은 표시를 단다(작업 목록의 「직접 운영」 · 「의뢰 작업」). href가 없으면 링크가 아닌 div — 올림 효과도 없다.
  * 캡처는 정적 export에서 next/image의 이점이 없어 img에 lazy(eager면 eager)·async를 직접 단다.
  */
 export function WorkCard({
