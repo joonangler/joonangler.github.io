@@ -10,28 +10,6 @@ export const HOME_HERO: { lines: string[][]; sub: string } = {
   sub: 'AI와 함께 답을 찾아가며, 그 과정을 기록으로 남깁니다.',
 }
 
-export const SERVICES_PAGE: {
-  title: '서비스'
-  intro: Copy
-  pendingLead: Copy
-  principles: { title: string; body: Copy }[]
-  notDone: string[]
-  contactLine: Copy
-} = {
-  title: '서비스',
-  // 서비스가 있을 때의 목록 머리 문장
-  intro: { text: '맡는 일과 가격, 일하는 방식입니다.' },
-  // 서비스가 0건일 때의 한 문장 — 화면의 문장이자 메타 설명이다.
-  pendingLead: { text: '서비스를 준비하고 있습니다.' },
-  // 서비스 파일을 더할 때 그 서비스의 진행 방식과 범위에서 쓴다. 비어 있는 동안은 그 구역을 그리지 않는다.
-  principles: [],
-  notDone: [],
-  contactLine: { text: '궁금한 것은 문의로 알려 주세요' },
-}
-
-/** 서비스 목록 문안의 타입 — 시험이 원칙·하지 않는 일이 채워진 판을 만들 때도 같은 타입을 쓴다. */
-export type ServicesCopy = typeof SERVICES_PAGE
-
 /** 검색 화면의 대기 자리 안내. 스크립트를 끈 때, 받지 못한 때, 늦게 받는 때에 모두 거짓이 되지 않게 조건문으로 쓴다. */
 export const SEARCH_PAGE: { scriptHelp: Copy } = {
   scriptHelp: {
@@ -42,11 +20,6 @@ export const SEARCH_PAGE: { scriptHelp: Copy } = {
 /** 작업 목록. 띠가 없는 화면이라 제목은 화면에서 숨긴 h1로만 남는다. */
 export const WORK_PAGE: { title: '작업' } = {
   title: '작업',
-}
-
-/** 문의 화면. 띠가 없는 화면이라 제목은 화면에서 숨긴 h1로만 남는다. */
-export const CONTACT_PAGE: { title: '문의' } = {
-  title: '문의',
 }
 
 /** 소개 「하는 일」의 한 항목 — 굵은 첫 문장과 그 뒤. 화면에서 한 문단으로 잇는다. */
@@ -62,7 +35,7 @@ export interface AboutRole {
 export const ABOUT_PAGE: {
   title: '소개'
   intro: string[]
-  roles: Record<'make' | 'take' | 'record' | 'recordUpcoming', AboutRole>
+  roles: Record<'make' | 'record' | 'recordUpcoming', AboutRole>
   ai: string
   stack: string[]
 } = {
@@ -76,12 +49,6 @@ export const ABOUT_PAGE: {
       lead: '만들어 운영합니다.',
       body: {
         text: '생각한 것을 서비스로 만들어 내놓고, 내놓은 뒤에도 직접 운영합니다. 지금 운영 중인 것은 수온 지도 서비스 온도비치입니다.',
-      },
-    },
-    take: {
-      lead: '일을 맡습니다.',
-      body: {
-        text: '홈페이지를 새로 만들고, 운영 중인 홈페이지의 수정 · 오류 해결 · 유지보수를 맡습니다.',
       },
     },
     record: {

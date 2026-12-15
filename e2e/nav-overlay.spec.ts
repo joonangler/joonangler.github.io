@@ -1,5 +1,4 @@
 import { test, expect, type Page, type Route } from '@playwright/test'
-import { servicePaths } from './helpers/services'
 import { BLOG_PAGES } from './helpers/blog-pages'
 
 /**
@@ -8,10 +7,10 @@ import { BLOG_PAGES } from './helpers/blog-pages'
  * 운영 빌드(`npm run test:e2e:static`)에서도 도는 시험이다 — 개발 서버와 운영 정적 HTML이 같은 결과를 내야 한다.
  */
 
-const PATHS = [...new Set(['/', ...servicePaths(), '/work/', '/work/ondobeach/', '/work/homepage/', '/about/', '/contact/', '/posts/', ...BLOG_PAGES])]
+const PATHS = [...new Set(['/', '/work/', '/work/ondobeach/', '/work/homepage/', '/about/', '/posts/', ...BLOG_PAGES])]
 const ALL_WIDTHS = [320, 390, 768, 1024, 1440]
 const NARROW_WIDTHS = [320, 390, 768] // 860px 아래
-const TABS = ['서비스', '작업', '블로그', '소개', '문의']
+const TABS = ['작업', '블로그', '소개']
 const GUARD_MS = 3000 // lib/js-guard.ts
 const BUNDLES = /\/_next\/static\/.*\.js(\?.*)?$/
 
@@ -19,7 +18,7 @@ const tabs = (page: Page) => page.locator('#site-nav-tabs')
 const menuButton = (page: Page) => page.getByRole('navigation', { name: '사이트' }).getByRole('button', { name: '메뉴' })
 
 /**
- * 본문에서 처음 보이는 것의 상자. 띠 없는 화면(작업 · 소개 · 서비스 준비 중)의 제목은 화면에서 숨긴 1px h1이라
+ * 본문에서 처음 보이는 것의 상자. 띠 없는 화면(작업 · 소개)의 제목은 화면에서 숨긴 1px h1이라
  * 제목만 재면 아무 내비 상자와도 겹치지 않아 공허하게 통과한다 — 가로세로 4px 넘는 첫 제목·문단·그림·링크·항목·단추를 잰다.
  * (page.evaluate에 그대로 넘기는 함수라 바깥 값을 쓰지 않는다.)
  */
@@ -53,9 +52,10 @@ async function expectNoOverlap(page: Page) {
   expect(over).toEqual([])
 }
 
-async function expectFiveTabsAfterOpening(page: Page) {
+async function expectThreeTabsAfterOpening(page: Page) {
   await menuButton(page).click()
   await expect(tabs(page)).toBeVisible()
+  await expect(tabs(page).getByRole('link')).toHaveCount(TABS.length) // 탭이 셋보다 많거나 적으면 실패한다
   for (const name of TABS) {
     await expect(tabs(page).getByRole('link', { name, exact: true })).toBeVisible()
   }
@@ -73,11 +73,11 @@ test.describe('without javascript', () => {
     }
   }
 
-  test('390px: the menu button opens the tabs and all five are reachable', async ({ page }) => {
+  test('390px: the menu button opens the tabs and all three are reachable', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await page.goto('/')
     await expect(tabs(page)).toBeHidden()
-    await expectFiveTabsAfterOpening(page)
+    await expectThreeTabsAfterOpening(page)
     await menuButton(page).click() // 단추로 다시 닫힌다
     await expect(tabs(page)).toBeHidden()
   })
@@ -93,7 +93,7 @@ test.describe('menu button and tab box, without javascript', () => {
     await expect(tabs(page)).toBeVisible()
     // Safari는 기본 설정에서 Tab이 링크를 건너뛴다(Option+Tab이 링크로 간다) — 브라우저 기본 동작이다. WebKit에서는 Alt+Tab으로 같은 이동을 한다.
     await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab')
-    await expect(tabs(page).getByRole('link', { name: '서비스', exact: true })).toBeFocused()
+    await expect(tabs(page).getByRole('link', { name: '작업', exact: true })).toBeFocused()
     await page.keyboard.press('Escape')
     await expect(tabs(page)).toBeHidden()
     await expect(menuButton(page)).toBeFocused()
@@ -136,7 +136,7 @@ test.describe('late hydration (bundles held past the guard)', () => {
   async function waitUntilGuardFired(page: Page) {
     await page.waitForFunction(() => !document.documentElement.classList.contains('js'), undefined, {
       timeout: GUARD_MS + 3000,
-      // 기본(rAF) 폴링은 WebKit에서 그릴 것이 없는 쪽(소개 · 서비스 준비 중 · 블로그)이면 돌지 않아 시한을 넘긴다 — 시간 간격으로 본다. 제품의 3초는 그대로다.
+      // 기본(rAF) 폴링은 WebKit에서 그릴 것이 없는 쪽(소개 · 블로그)이면 돌지 않아 시한을 넘긴다 — 시간 간격으로 본다. 제품의 3초는 그대로다.
       polling: 100,
     })
     expect(await page.evaluate(() => (window as unknown as { __hydrated?: boolean }).__hydrated)).toBeFalsy()
@@ -161,7 +161,7 @@ test.describe('late hydration (bundles held past the guard)', () => {
     await page.goto('/', { waitUntil: 'domcontentloaded' })
     await waitUntilGuardFired(page)
     await expect(tabs(page)).toBeHidden()
-    await expectFiveTabsAfterOpening(page)
+    await expectThreeTabsAfterOpening(page)
     await menuButton(page).click()
     await expect(tabs(page)).toBeHidden()
 
@@ -204,7 +204,7 @@ test.describe('browser that does not know popover', () => {
     }
   }
 
-  test('390px: all five tabs show without any button, pushing the content down instead of floating over it', async ({ page }) => {
+  test('390px: all three tabs show without any button, pushing the content down instead of floating over it', async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 })
     await withoutPopoverSupport(page)
     await page.goto('/about/')
@@ -267,7 +267,7 @@ test.describe('with javascript', () => {
       const links = [...document.querySelectorAll('#site-nav-tabs a')].map((a) => a.getBoundingClientRect())
       return { inside: links.every((r) => r.top >= nav.top && r.bottom <= nav.bottom && r.left >= nav.left && r.right <= nav.right), n: links.length }
     })
-    expect(rows).toEqual({ inside: true, n: 5 })
+    expect(rows).toEqual({ inside: true, n: 3 })
   })
 
   test('opening the menu and following a tab leaves it closed on the next screen', async ({ page }) => {

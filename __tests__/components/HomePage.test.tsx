@@ -31,17 +31,13 @@ describe('home page sections', () => {
     expect(screen.queryByText('글 전체 보기')).toBeNull()
   })
 
-  it('has no 맡는 일 section while there is no service', async () => {
-    vi.stubEnv('SERVICES_DIR', emptyDir('no-services-'))
-    render(await Home())
+  // 서비스 구역이 없다 — 구역 머리 · 서비스 쪽으로 가는 링크 · 서비스 카드 어느 것도 홈에 없다
+  it('has no 맡는 일 section and no link to the removed screens', async () => {
+    const { container } = render(await Home())
     expect(screen.queryByRole('heading', { name: '맡는 일' })).toBeNull()
     expect(screen.queryByText('서비스 전체 보기')).toBeNull()
-    expect(screen.getByRole('heading', { name: '직접 만들어 운영하는 것' })).toBeTruthy()
-  })
-
-  it('draws 맡는 일 once a service exists', async () => {
-    render(await Home())
-    expect(screen.getByRole('heading', { name: '맡는 일' })).toBeTruthy()
+    expect(container.querySelector('a[href^="/services"], a[href^="/contact"]')).toBeNull()
+    expect(screen.getByRole('heading', { name: '직접 만들어 운영하는 것' })).toBeTruthy() // 다른 구역은 남는다 — 비어서 통과하지 않게
   })
 
   it('draws 기록 once posts exist', async () => {
@@ -49,11 +45,12 @@ describe('home page sections', () => {
     expect(screen.getByRole('heading', { name: '기록' })).toBeTruthy()
   })
 
-  it('draws only what the content has: work and service cards, no placeholders', async () => {
+  it('draws only what the content has: work cards, no placeholders', async () => {
     render(await Home())
-    // fixtures: 작업 둘, 서비스 둘 → 카드도 둘씩. 이 홈페이지·둘째 서비스 같은 자리 카드는 없다
+    // fixtures: 작업 둘 → 카드도 둘. 이 홈페이지 같은 자리 카드는 없다
     const names = screen.getAllByRole('heading', { level: 3 }).map((h) => h.textContent)
-    expect(names).toEqual(expect.arrayContaining(['첫째 작업', '알파 서비스']))
+    expect(names).toEqual(expect.arrayContaining(['첫째 작업']))
+    expect(names).not.toContain('알파 서비스')
     expect(screen.queryByText('이 홈페이지')).toBeNull()
     expect(screen.queryByText('확정되면 채웁니다')).toBeNull()
   })

@@ -21,7 +21,7 @@ import {
 
 interface DotFieldProps {
   mode: 'shapes' | 'plain'
-  mask: 'home' | 'service' | 'band'
+  mask: 'home' | 'band'
   /** mode 'shapes'에서 점이 모이는 자리 */
   slotRef?: RefObject<HTMLElement | null>
 }

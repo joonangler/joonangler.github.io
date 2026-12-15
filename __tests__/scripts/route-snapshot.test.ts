@@ -5,7 +5,7 @@ const base = { htmlFiles: [], sitemapXml: '<urlset></urlset>', feedXml: '<rss><c
 
 describe('collectBlogRoutes', () => {
   it('keeps blog html routes only', () => {
-    const r = collectBlogRoutes({ ...base, htmlFiles: ['out/index.html', 'out/posts/a/index.html', 'out/services/index.html', 'out/tags/x/index.html'] })
+    const r = collectBlogRoutes({ ...base, htmlFiles: ['out/index.html', 'out/posts/a/index.html', 'out/about/index.html', 'out/tags/x/index.html'] })
     expect(r).toEqual(['html /posts/a/', 'html /tags/x/'])
   })
   it('reads sitemap loc and drops lastmod and origin', () => {

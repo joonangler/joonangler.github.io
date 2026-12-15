@@ -2,18 +2,12 @@ import fs from 'fs'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render } from '@testing-library/react'
 import Home from '@/app/page'
-import ServicesPage from '@/app/services/page'
-import ContactPage from '@/app/contact/page'
 import { SiteFooter } from '@/components/site/SiteFooter'
-import { ServiceSections } from '@/components/services/ServiceSections'
-import { ServicesList } from '@/components/services/ServicesList'
 import { WorkSections } from '@/components/work/WorkSections'
 import { AboutSections } from '@/components/about/AboutSections'
 import { aboutRoles } from '@/lib/about'
 import { getChannels } from '@/lib/channels'
-import { getAllServices, getServiceBySlug } from '@/lib/services'
-import { getAllWork, getWorkBySlug } from '@/lib/work'
-import { servicesCopy } from '../helpers/servicesCopy'
+import { getWorkBySlug } from '@/lib/work'
 
 afterEach(() => vi.unstubAllEnvs())
 
@@ -36,18 +30,12 @@ describe('lists whose bullets are removed keep their list role', () => {
     vi.stubEnv('NEXT_PUBLIC_AUTHOR_EMAIL', 'someone@example.com')
     vi.stubEnv('NEXT_PUBLIC_GITHUB_URL', 'https://github.com/example')
     const classes = listStyleNoneClasses()
-    expect(classes.length).toBeGreaterThanOrEqual(11) // 자료가 바뀌어 0개가 되면 시험이 공허해진다
-    const alpha = getServiceBySlug('alpha')!
-    const works = getAllWork()
+    expect(classes.length).toBeGreaterThanOrEqual(5) // 푸터 링크 · 기록 · 기술 · 하는 일 · 채널. 자료가 바뀌어 0개가 되면 시험이 공허해진다
     const views = [
       render(await Home()),
-      render(<ServicesPage />),
-      render(<ServicesList services={getAllServices()} copy={servicesCopy} />),
-      render(<ContactPage />),
       render(<SiteFooter />),
-      render(<ServiceSections service={alpha} body={null} works={works} />),
       render(<WorkSections work={getWorkBySlug('one')!} body={null} />),
-      render(<AboutSections roles={aboutRoles(1)} channels={getChannels()} />),
+      render(<AboutSections roles={aboutRoles(1)} channels={getChannels()} email="someone@example.com" />),
     ]
     const missing: string[] = []
     const seen = new Set<string>()
