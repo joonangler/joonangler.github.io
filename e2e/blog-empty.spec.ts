@@ -20,7 +20,7 @@ for (const width of [320, 390, 1440]) {
     test.use({ viewport: { width, height: 900 } })
 
     for (const { path, title, sentence } of EMPTY) {
-      test(`${path}: one visible h1 and the old sentence, set like the pending services screen`, async ({ page }) => {
+      test(`${path}: one visible h1 and the old sentence, set like the site's low band head`, async ({ page }) => {
         const site = await measureSite(page)
         const blog = await measureBlog(page, path)
         // 보이는 h1이 하나, 문장은 앞과 글자까지 같다
@@ -28,9 +28,9 @@ for (const width of [320, 390, 1440]) {
         expect(blog.h1, `${path}: a visible h1`).not.toBeNull()
         expect(blog.h1!.text).toBe(title)
         expect(blog.lead!.text).toBe(sentence)
-        // 서비스 「준비 중」 화면과 같은 꼴 — 제목·한 줄의 계산값이 같고, 왼쪽이며, 첫 글자와 제목이 사이트 선에 선다
-        expect(valuesOf(blog.h1!), `${path}: h1 values`).toEqual(valuesOf(site.h1!))
-        expect(valuesOf(blog.lead!), `${path}: lead values`).toEqual(valuesOf(site.lead!))
+        // 작업 사례 머리와 같은 꼴 — 제목·한 줄의 계산값이 같고, 왼쪽이며, 첫 글자와 제목이 사이트 선에 선다
+        expect(valuesOf(blog.h1!), `${path}: h1 values`).toEqual(valuesOf(site.title.h1!))
+        expect(valuesOf(blog.lead!), `${path}: lead values`).toEqual(valuesOf(site.title.lead!))
         expect(['start', 'left']).toContain(blog.h1!.textAlign)
         expect(['start', 'left']).toContain(blog.lead!.textAlign)
         expect(near(blog.h1!.left, blog.footerNameLeft), `${path}: h1 x ${blog.h1!.left} vs footer ${blog.footerNameLeft}`).toBe(true)
@@ -38,8 +38,8 @@ for (const width of [320, 390, 1440]) {
         await expect(page.locator('main button')).toHaveCount(0)
         await expect(page.locator('main a')).toHaveCount(4)
         // 본문 끝에서 바닥글까지도 사이트 화면과 같다
-        expect(near(blog.bottomGap, site.bottomGap), `${path}: bottom gap ${blog.bottomGap} vs ${site.bottomGap}`).toBe(true)
-        expect(near(blog.wrapPaddingBottom, site.wrapPaddingBottom), `${path}: column bottom padding`).toBe(true)
+        expect(near(blog.bottomGap, site.space.bottomGap), `${path}: bottom gap ${blog.bottomGap} vs ${site.space.bottomGap}`).toBe(true)
+        expect(near(blog.wrapPaddingBottom, site.space.wrapPaddingBottom), `${path}: column bottom padding`).toBe(true)
         // 내비 아래 첫 내용은 사이트 화면과 같은 자리
         expect(near(blog.firstContentTop, site.firstContentTop), `${path}: first content top ${blog.firstContentTop} vs ${site.firstContentTop}`).toBe(true)
       })
@@ -51,10 +51,10 @@ for (const width of [320, 390, 1440]) {
       await expect(page.getByPlaceholder('검색어를 입력하세요...')).toBeVisible()
       await expect(page.getByRole('heading', { name: '검색 팁' })).toBeVisible()
       await expect(page.locator('main h1')).toHaveText('검색')
-      expect(valuesOf(blog.h1!)).toEqual(valuesOf(site.h1!))
+      expect(valuesOf(blog.h1!)).toEqual(valuesOf(site.title.h1!))
       expect(near(blog.h1!.left, blog.footerNameLeft)).toBe(true)
       // 팁 상자 안쪽 여백(25px)이 끝에 붙으므로 본문 끝 거리가 아니라 화면 칸의 아래 여백을 견준다
-      expect(near(blog.wrapPaddingBottom, site.wrapPaddingBottom), `column bottom padding ${blog.wrapPaddingBottom} vs ${site.wrapPaddingBottom}`).toBe(true)
+      expect(near(blog.wrapPaddingBottom, site.space.wrapPaddingBottom), `column bottom padding ${blog.wrapPaddingBottom} vs ${site.space.wrapPaddingBottom}`).toBe(true)
     })
   })
 }

@@ -1,5 +1,4 @@
 import { test, expect, type Page } from '@playwright/test'
-import { servicePaths } from './helpers/services'
 
 const WAIT_MS = 3500 // 안전 장치(lib/js-guard.ts)의 3초보다 길게
 
@@ -27,7 +26,7 @@ const blockBundles = (page: Page) => page.route(/\/_next\/static\/.*\.js(\?.*)?$
 test.describe('js guard — bundles blocked', () => {
   test.use({ viewport: { width: 390, height: 844 } })
 
-  for (const path of ['/', ...servicePaths()]) {
+  for (const path of ['/', '/work/', '/about/']) {
     test(`${path}: after the wait the js class is gone and nothing in main stays hidden`, async ({ page }) => {
       await blockBundles(page)
       await page.goto(path)
@@ -43,7 +42,7 @@ test.describe('js guard — bundles blocked', () => {
     await page.goto('/')
     await page.waitForTimeout(WAIT_MS)
     await page.getByRole('navigation', { name: '사이트' }).getByRole('button', { name: '메뉴' }).click()
-    for (const name of ['서비스', '작업', '블로그', '소개', '문의']) {
+    for (const name of ['작업', '블로그', '소개']) {
       await expect(page.locator('#site-nav-tabs').getByRole('link', { name, exact: true })).toBeVisible()
     }
   })

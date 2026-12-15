@@ -1,6 +1,4 @@
 import Link from 'next/link'
-import type { Service } from '@/lib/services'
-import { fromPrice, formatWon } from '@/lib/services'
 import type { Work } from '@/lib/work'
 
 /** 작업 캡처 원본의 크기(1440×900). 가로세로 값을 달아 자리가 먼저 잡히게 한다. */
@@ -8,7 +6,7 @@ const COVER_W = 1440
 const COVER_H = 900
 
 /**
- * 작업 카드. label이 있으면 제목 위에 작은 표시를 단다(서비스별 페이지의 「직접 운영」). href가 없으면 링크가 아닌 div — 올림 효과도 없다.
+ * 작업 카드. label이 있으면 제목 위에 작은 표시를 단다(작업 목록의 「직접 운영」 · 「의뢰 작업」). href가 없으면 링크가 아닌 div — 올림 효과도 없다.
  * 캡처는 정적 export에서 next/image의 이점이 없어 img에 lazy(eager면 eager)·async를 직접 단다.
  */
 export function WorkCard({
@@ -45,27 +43,5 @@ export function WorkCard({
     </Link>
   ) : (
     <div className={className}>{body}</div>
-  )
-}
-
-/** 서비스 카드. 서비스별 페이지로 가고, 판에 「…원부터」와 이름이 놓인다. */
-export function ServiceCard({ service }: { service: Service }) {
-  return (
-    // 화면 순서는 가격이 먼저지만 링크 이름은 서비스 이름으로 시작해야 한다 — aria-labelledby로 이름을 앞세운다
-    <Link
-      href={`/services/${service.slug}/`}
-      className="card svc-card"
-      aria-labelledby={`svc-${service.slug}-title svc-${service.slug}-from`}
-    >
-      <div className="card-panel">
-        <span id={`svc-${service.slug}-from`} className="svc-from">
-          {formatWon(fromPrice(service))}부터
-        </span>
-        <h3 id={`svc-${service.slug}-title`}>{service.title}</h3>
-      </div>
-      <div className="card-meta">
-        <p>{service.summary}</p>
-      </div>
-    </Link>
   )
 }

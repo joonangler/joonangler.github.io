@@ -24,7 +24,7 @@ export const metadata: Metadata = {
 export default async function PostsPage() {
   const allPosts = await getAllPosts()
 
-  // 글이 없는 화면은 공개 때 실제로 보이는 화면이다 — 서비스 「준비 중」 화면처럼 제목과 한 문장만 선다(개수 줄 · 쪽 나눔 없음)
+  // 글이 없는 화면은 공개 때 실제로 보이는 화면이다 — 사이트의 낮은 띠 머리처럼 제목과 한 문장만 선다(개수 줄 · 쪽 나눔 없음)
   if (allPosts.length === 0) {
     return (
       <div className="site-wrap blog-main">

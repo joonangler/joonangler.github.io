@@ -140,17 +140,13 @@ describe('DotField', () => {
   })
 })
 
-/* 낮은 띠(plain·band)와 서비스 첫 화면(plain·service) — 모양 없이 배경의 점만 그리는 경로 */
+/* 낮은 띠(plain·band) — 모양 없이 배경의 점만 그리는 경로 */
 describe('DotField plain (no shapes)', () => {
-  const renderPlain = (mask: 'band' | 'service' = 'band') => render(<DotField mode="plain" mask={mask} />)
+  const renderPlain = (mask: 'band' = 'band') => render(<DotField mode="plain" mask={mask} />)
 
   it('carries its mask in the class name', () => {
     renderPlain('band')
     expect(document.querySelector('canvas')!.className).toContain('dot-mask-band')
-  })
-  it('the service mask is its own class', () => {
-    renderPlain('service')
-    expect(document.querySelector('canvas')!.className).toContain('dot-mask-service')
   })
   it('draws background dots and runs only while visible', () => {
     renderPlain()

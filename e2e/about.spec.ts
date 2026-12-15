@@ -22,16 +22,18 @@ for (const [w, h] of [
   test.describe(`${w}×${h}`, () => {
     test.use({ viewport: { width: w, height: h } })
     if (w !== 320) {
-      // 이 폭에서는 「하는 일」 제목이 첫 화면 안이다 — 그래서 스크롤 등장을 걸지 않는다
-      test('the 하는 일 heading starts inside the first screen', async ({ page }) => {
-        await page.goto('/about/')
-        const box = (await page.getByRole('heading', { level: 2, name: '하는 일' }).boundingBox())!
-        expect(box.y).toBeLessThan(h)
-      })
+      // 이 폭에서는 「하는 일」과 「AI를 쓰는 방식」 제목이 첫 화면 안이다 — 그래서 스크롤 등장을 걸지 않는다
+      for (const name of ['하는 일', 'AI를 쓰는 방식']) {
+        test(`the ${name} heading starts inside the first screen`, async ({ page }) => {
+          await page.goto('/about/')
+          const box = (await page.getByRole('heading', { level: 2, name }).boundingBox())!
+          expect(box.y).toBeLessThan(h)
+        })
+      }
     }
     test('nothing in the first screen waits for scroll reveal', async ({ page }) => {
       await page.goto('/about/')
-      await expect(page.locator('main .reveal')).toHaveCount(3) // 0개면 아래가 공허하다
+      await expect(page.locator('main .reveal')).toHaveCount(2) // 0개면 아래가 공허하다 — 다루는 기술 · 연락 · 채널
       const inFirst = await page.evaluate(() =>
         [...document.querySelectorAll('main .reveal, main .rise-in')]
           .filter((el) => el.getBoundingClientRect().top < innerHeight)
@@ -61,7 +63,7 @@ test.describe('without javascript', () => {
   test.use({ javaScriptEnabled: false, reducedMotion: 'reduce' })
   test('nothing on the about page is below 4.5:1', async ({ page }) => {
     await page.goto('/about/')
-    await expect(page.getByRole('heading', { level: 2, name: '채널' })).toHaveCount(1) // 쪽이 다 그려졌다
+    await expect(page.getByRole('heading', { level: 2, name: '연락 · 채널', exact: true })).toHaveCount(1) // 쪽이 다 그려졌다
     expect(await lowContrast(page)).toEqual([])
   })
 })

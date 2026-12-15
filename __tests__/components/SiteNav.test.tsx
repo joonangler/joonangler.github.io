@@ -30,8 +30,15 @@ describe('SiteNav', () => {
     render(<SiteNav />)
     // 탭 상자는 닫힌 popover라 jsdom이 접근 불가로 본다 — hidden: true로 찾는다
     expect(screen.getByRole('link', { name: '블로그', hidden: true }).getAttribute('aria-current')).toBe('page')
-    expect(screen.getByRole('link', { name: '서비스', hidden: true }).getAttribute('aria-current')).toBeNull()
+    expect(screen.getByRole('link', { name: '작업', hidden: true }).getAttribute('aria-current')).toBeNull()
     expect(screen.getByRole('link', { name: 'Joonangler' }).getAttribute('href')).toBe('/')
+  })
+  // 탭은 셋이다 — 서비스 · 문의로 가는 링크가 남으면 이 시험이 실패한다
+  it('has exactly three tabs and no link to the removed screens', () => {
+    const { container } = render(<SiteNav />)
+    const tabs = [...container.querySelectorAll<HTMLAnchorElement>('#site-nav-tabs a')]
+    expect(tabs.map((a) => a.textContent)).toEqual(['작업', '블로그', '소개'])
+    expect(container.querySelector('a[href^="/services"], a[href^="/contact"]')).toBeNull()
   })
   // 여닫기는 브라우저의 popover가 한다 — jsdom에는 없으므로 브라우저가 쏘는 toggle 이벤트를 흉내 낸다.
   const toggle = (el: HTMLElement, newState: 'open' | 'closed') => fireEvent(el, Object.assign(new Event('toggle'), { newState }))
@@ -58,7 +65,7 @@ describe('SiteNav', () => {
     const hide = vi.fn()
     panel.hidePopover = hide
     vi.spyOn(panel, 'matches').mockReturnValue(true) // 열려 있다
-    fireEvent.click(screen.getByRole('link', { name: '서비스', hidden: true }))
+    fireEvent.click(screen.getByRole('link', { name: '작업', hidden: true }))
     expect(hide).toHaveBeenCalledTimes(1)
   })
   it('does not touch a panel that is not open when a tab is followed', () => {
@@ -67,7 +74,7 @@ describe('SiteNav', () => {
     const hide = vi.fn()
     panel.hidePopover = hide
     vi.spyOn(panel, 'matches').mockReturnValue(false) // 넓은 화면의 닫힌 채 펼친 한 줄
-    fireEvent.click(screen.getByRole('link', { name: '서비스', hidden: true }))
+    fireEvent.click(screen.getByRole('link', { name: '작업', hidden: true }))
     expect(hide).not.toHaveBeenCalled()
   })
   it('closes an open panel when the screen grows past the narrow layout, not otherwise', () => {

@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import { HomeWork } from '@/components/home/HomeWork'
-import { HomeServices } from '@/components/home/HomeServices'
-import { getAllServices } from '@/lib/services'
 import { getAllWork } from '@/lib/work'
 
 const works = getAllWork()
@@ -42,19 +40,5 @@ describe('HomeWork', () => {
     render(<HomeWork works={[works[0]]} />)
     expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(1)
     expect(screen.queryByText('이 홈페이지')).toBeNull()
-  })
-})
-
-describe('HomeServices', () => {
-  it('draws one card per service and links to all services', () => {
-    const services = getAllServices()
-    render(<HomeServices services={services} />)
-    expect(screen.getAllByRole('heading', { level: 3 })).toHaveLength(services.length)
-    expect(screen.getByRole('link', { name: '서비스 전체 보기' }).getAttribute('href')!.replace(/\/$/, '')).toBe('/services')
-  })
-
-  it('draws nothing without services', () => {
-    const { container } = render(<HomeServices services={[]} />)
-    expect(container.innerHTML).toBe('')
   })
 })

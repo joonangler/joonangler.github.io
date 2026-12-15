@@ -3,7 +3,7 @@ import { BLOG_PAGES } from './helpers/blog-pages'
 import { measureBlog, measureSite, near, settle, valuesOf } from './helpers/align'
 
 // 블로그 화면이 사이트 화면과 같은 폭 · 제목 · 머리 · 여백을 갖는지 — 같은 실행에서 두 화면을 재어 견준다.
-// 기준 값은 코드에 적지 않고 서비스 「준비 중」 화면(/services/)에서 읽는다. 글이 없는 화면은 blog-empty.spec.ts가 같은 도우미로 본다.
+// 기준 값은 코드에 적지 않고 사이트 화면에서 읽는다 — 제목 · 한 줄은 작업 사례 머리, 아래 여백은 작업 목록(e2e/helpers/align.ts 머리말). 글이 없는 화면은 blog-empty.spec.ts가 같은 도우미로 본다.
 
 const WIDTHS = [320, 390, 1440]
 // 마지막 상자 아래가 곧 칸의 아래 여백인 목록 화면
@@ -17,7 +17,7 @@ for (const width of WIDTHS) {
 
     for (const path of BLOG_PAGES) {
       test(`${path}: the first glyph sits on the footer name line`, async ({ page }) => {
-        await measureSite(page) // 기준 화면도 같은 선에 선다 — 양성 대조
+        await measureSite(page) // 기준 화면도 같은 선에 선다 — 양성 대조(measureSite 안)
         const blog = await measureBlog(page, path)
         expect(near(blog.firstTextLeft, blog.footerNameLeft), `${path}: first glyph x ${blog.firstTextLeft} vs footer name x ${blog.footerNameLeft}`).toBe(true)
         // 구역 머리는 자기 칸을 가지므로 첫 글자만으로는 화면 칸을 재지 못한다 — main 안의 사이트 칸마다 안쪽 왼쪽 선이 같아야 한다
@@ -33,21 +33,21 @@ for (const width of WIDTHS) {
       test(`${path}: the title and the line under it take the site's values and sit on the left`, async ({ page }) => {
         const site = await measureSite(page)
         const blog = await measureBlog(page, path)
-        // 제목: 크기 · 굵기 · 자간 · 줄간격 · 색이 서비스 「준비 중」 화면의 제목과 같다
+        // 제목: 크기 · 굵기 · 자간 · 줄간격 · 색이 작업 사례 머리의 제목과 같다
         expect(blog.h1, `${path}: a visible h1`).not.toBeNull()
-        expect(valuesOf(blog.h1!), `${path}: h1 computed values`).toEqual(valuesOf(site.h1!))
+        expect(valuesOf(blog.h1!), `${path}: h1 computed values`).toEqual(valuesOf(site.title.h1!))
         // 정렬은 왼쪽 — 글자가 사이트 칸의 왼쪽 선에서 시작한다(가운데면 이 x가 어긋난다)
         expect(['start', 'left'], `${path}: h1 align ${blog.h1!.textAlign}`).toContain(blog.h1!.textAlign)
         expect(near(blog.h1!.left, blog.footerNameLeft), `${path}: h1 x ${blog.h1!.left} vs footer name x ${blog.footerNameLeft}`).toBe(true)
         // 제목 밑 한 줄
         expect(blog.lead, `${path}: a lead line under the h1`).not.toBeNull()
-        expect(valuesOf(blog.lead!), `${path}: lead computed values`).toEqual(valuesOf(site.lead!))
+        expect(valuesOf(blog.lead!), `${path}: lead computed values`).toEqual(valuesOf(site.title.lead!))
         expect(['start', 'left'], `${path}: lead align ${blog.lead!.textAlign}`).toContain(blog.lead!.textAlign)
       })
     }
 
     for (const path of BLOG_PAGES) {
-      test(`${path}: the first content starts as far below the nav as on the site screens`, async ({ page }) => {
+      test(`${path}: the first content starts below the nav by the page-clear offset plus the blog's top gap`, async ({ page }) => {
         const site = await measureSite(page)
         const blog = await measureBlog(page, path)
         expect(near(blog.firstContentTop, site.firstContentTop), `${path}: first content top ${blog.firstContentTop} vs site ${site.firstContentTop}`).toBe(true)
@@ -60,10 +60,10 @@ for (const width of WIDTHS) {
       test(`${path}: the bottom space below the content is the site's`, async ({ page }) => {
         const site = await measureSite(page)
         const blog = await measureBlog(page, path)
-        expect(site.wrapPaddingBottom, 'site bottom padding is read').toBeGreaterThan(80)
-        expect(near(blog.wrapPaddingBottom, site.wrapPaddingBottom), `${path}: column bottom padding ${blog.wrapPaddingBottom} vs site ${site.wrapPaddingBottom}`).toBe(true)
+        expect(site.space.wrapPaddingBottom, 'site bottom padding is read').toBeGreaterThan(80)
+        expect(near(blog.wrapPaddingBottom, site.space.wrapPaddingBottom), `${path}: column bottom padding ${blog.wrapPaddingBottom} vs site ${site.space.wrapPaddingBottom}`).toBe(true)
         if (LISTS.includes(path)) {
-          expect(near(blog.bottomGap, site.bottomGap), `${path}: bottom gap ${blog.bottomGap} vs site ${site.bottomGap}`).toBe(true)
+          expect(near(blog.bottomGap, site.space.bottomGap), `${path}: bottom gap ${blog.bottomGap} vs site ${site.space.bottomGap}`).toBe(true)
           // 긴 화면(바닥글이 화면 아래에 붙지 않는 화면)에서는 이 여백이 곧 본문 끝에서 바닥글 위까지다
           if (blog.footerTop > 900) expect(near(blog.footerTop - blog.lastContentBottom, blog.bottomGap), `${path}: to footer ${blog.footerTop - blog.lastContentBottom}`).toBe(true)
         }
