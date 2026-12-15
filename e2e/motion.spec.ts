@@ -46,7 +46,7 @@ test.describe('reduced motion', () => {
   test('scroll reveals on the about page do not move', async ({ page }) => {
     await page.goto('/about/')
     const title = page.locator('main .reveal')
-    await expect(title).toHaveCount(3) // AI를 쓰는 방식 · 다루는 기술 · 채널 — 첫 화면 안의 「하는 일」은 걸지 않는다
+    await expect(title).toHaveCount(2) // 다루는 기술 · 연락 · 채널 — 첫 화면 안의 「하는 일」 · 「AI를 쓰는 방식」은 걸지 않는다
     await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight))
     await page.waitForTimeout(600)
     for (const el of await title.all()) {
@@ -76,7 +76,7 @@ test('without reduced motion the work case band canvas moves', async ({ page }) 
 // 위 모션 줄이기 시험의 짝 — 아직 안 본 제목은 닫힌 clip-path로 기다린다
 test('without reduced motion an unseen about title waits clipped', async ({ page }) => {
   await page.goto('/about/')
-  const last = page.getByRole('heading', { level: 2, name: '채널' })
+  const last = page.getByRole('heading', { level: 2, name: '연락 · 채널', exact: true })
   await expect(last).toHaveCount(1)
   expect(await last.evaluate((n) => getComputedStyle(n).clipPath)).toBe('inset(0px 0px 100%)')
 })

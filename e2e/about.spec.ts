@@ -63,7 +63,7 @@ test.describe('without javascript', () => {
   test.use({ javaScriptEnabled: false, reducedMotion: 'reduce' })
   test('nothing on the about page is below 4.5:1', async ({ page }) => {
     await page.goto('/about/')
-    await expect(page.getByRole('heading', { level: 2, name: '채널' })).toHaveCount(1) // 쪽이 다 그려졌다
+    await expect(page.getByRole('heading', { level: 2, name: '연락 · 채널', exact: true })).toHaveCount(1) // 쪽이 다 그려졌다
     expect(await lowContrast(page)).toEqual([])
   })
 })
