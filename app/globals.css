@@ -1245,16 +1245,17 @@
     animation-delay: 300ms;
   }
 
-  /* 이력: 가름선 없이 간격과 작은 꼬리표 제목으로만 */
+  /* 이력: 가름선 없이 간격과 제목으로만. 제목은 프로필 띠의 이름과 같은 글자 단계(크기 · 자간 · 줄 높이)이고 굵기는 600이다 —
+     좁은 화면에서 이름만 22px로 줄고 제목은 24px에 머문다 */
   .about-history {
     padding-top: clamp(88px, 13vw, 168px);
   }
   .about-label {
     margin: 0;
-    font-size: 15px;
+    font-size: clamp(24px, 2.2vw, 30px);
     font-weight: 600;
-    letter-spacing: -0.01em;
-    line-height: 1.4;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
     color: var(--ink);
   }
 

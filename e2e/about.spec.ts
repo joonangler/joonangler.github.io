@@ -288,6 +288,24 @@ test.describe('history graph dots', () => {
   })
 })
 
+// 「이력」 제목은 프로필 띠의 이름과 같은 글자 단계다 — 크기 clamp(24px, 2.2vw, 30px) · 자간 -0.03em · 줄 높이 1.2, 굵기는 600
+for (const [width, type] of [
+  [390, ['24px', '-0.72px', '28.8px', '600']],
+  [1440, ['30px', '-0.9px', '36px', '600']],
+] as const) {
+  test(`${width}px: the history title is set at the name's type step`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 })
+    await page.goto('/about/')
+    const title = page.getByRole('heading', { level: 2, name: '이력', exact: true })
+    await expect(title).toHaveCount(1)
+    const got = await title.evaluate((el) => {
+      const cs = getComputedStyle(el)
+      return [cs.fontSize, cs.letterSpacing, cs.lineHeight, cs.fontWeight]
+    })
+    expect(got).toEqual(type)
+  })
+}
+
 // 그래프의 가로 모양: 줄마다 점이 선 자리(줄기 0 · 첫째 1 · 둘째 2)에 서고, 종류의 색을 띠고, 굽이 넷이 자리 사이를 잇는다.
 // 기대값은 시안의 문법을 그대로 적는다 — 줄 순서는 위 단위 시험의 열네 줄과 같다.
 const LANE = [2, 1, 2, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1]
