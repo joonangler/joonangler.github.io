@@ -407,7 +407,9 @@
     display: none;
   }
 
-  @media (max-width: 860px) {
+  /* 내비 접힘 경계: 이름과 탭 셋이 한 줄에 들어가는 폭 345px부터는 접지 않는다. 그보다 좁은 화면만 아래 「메뉴」 장치를 쓴다.
+     345px은 components/site/SiteNav.tsx(NAV_FOLD_BELOW)와 e2e/helpers/nav.ts의 같은 값과 짝이다 — 셋을 함께 바꾼다. */
+  @media (max-width: 344px) {
     /* 기본: 탭 상자(popover)를 모르는 브라우저. 내비를 고정하지 않고 흐름 안에 놓아 탭이 본문을 밀어 낸다 — 덮지 않는다.
        「메뉴」 단추는 눌러도 아무 일이 없으므로 보이지 않는다(기본 display: none). */
     .site-nav {
@@ -474,6 +476,42 @@
       .site-nav__tabs:not(:popover-open) {
         display: none;
       }
+    }
+  }
+
+  /* 한 줄 내비가 접히지 않는 좁은 폭(345 ~ 860px). 861px 이상과 같은 한 줄이고, 이 폭에서만 필요한 것 셋을 더한다.
+     위끝 860px은 접힘 경계가 아니라, 861px 이상의 넓은 화면 내비를 한 속성도 바꾸지 않으려고 이 규칙들을 거기서 끊는 자리다.
+     ① 가운데 맞춤의 가용 폭은 화면의 절반이라 좁은 폭에서는 상자가 오그라든다 — 내용 폭(max-content)으로 고정하고 양옆 16px 안으로 묶는다.
+     ② 글자를 키워 내용이 그 폭보다 넓어지면 탭이 둘째 줄로 내려간다(줄바꿈 · 잘림 · 가로 스크롤이 없다). 한 줄일 때는 모양이 861px 이상과 같다.
+     ③ 눌리는 자리를 세로 44px 이상으로 넓힌다(보이는 상자는 그대로). */
+  @media (min-width: 345px) and (max-width: 860px) {
+    .site-nav {
+      width: max-content;
+      max-width: calc(100vw - 32px);
+      flex-wrap: wrap;
+      justify-content: center;
+      border-radius: 26px; /* 한 줄(높이 52px)에서는 999px과 같은 알약이고, 두 줄이 되어도 모서리가 안쪽 글자를 먹지 않는다 */
+    }
+    .site-nav__tabs {
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .site-nav__name,
+    .site-nav__tab {
+      position: relative;
+      white-space: nowrap;
+    }
+    .site-nav__name::after,
+    .site-nav__tab::after {
+      content: '';
+      position: absolute;
+    }
+    /* 탭은 보이는 높이 40px에 위아래 3px씩(46px), 이름 링크는 글줄 높이 24px에 위아래 11px씩(46px). 44px에 1px 여유를 둔다(WebKit은 소수 올림이 모자랄 수 있다) */
+    .site-nav__tab::after {
+      inset: -3px 0;
+    }
+    .site-nav__name::after {
+      inset: -11px 0;
     }
   }
 
