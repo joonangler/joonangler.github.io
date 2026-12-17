@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { tabIntoBand } from './helpers/focus-reveal'
 
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
@@ -76,6 +77,19 @@ test('without reduced motion an unseen shot waits offset below', async ({ page }
   await expect(last).toHaveCount(1)
   expect(await last.evaluate((n) => getComputedStyle(n).transform)).not.toBe('none')
 })
+
+// 아직 안 연 등장 안의 링크가 화면 아래 끝 띠에서 키보드 초점을 받으면 — 스크롤이 없어 관찰자가 열지 않는다 — 곧바로 열린다
+for (const name of ['작업 전체 보기', '글 전체 보기']) {
+  test(`home: ${name} shows at once when it takes keyboard focus in the band`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await page.waitForFunction(() => (window as unknown as { __hydrated?: boolean }).__hydrated === true, undefined, { polling: 100 })
+    const link = page.getByRole('link', { name, exact: true })
+    await expect(link).toHaveCount(1)
+    const got = await tabIntoBand(page, link, browserName)
+    expect(got).toEqual({ before: 0, after: 1, focused: true, scrolled: false })
+  })
+}
 
 test('words rise one after another when scripts run', async ({ page }) => {
   await page.goto('/')

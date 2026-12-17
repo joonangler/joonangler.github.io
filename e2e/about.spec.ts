@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test'
 import { lowContrast } from './helpers/contrast'
+import { tabIntoBand } from './helpers/focus-reveal'
 
 // 404 화면(app/not-found.tsx)에도 <h1>이 있다 — 응답 코드와 <h1>의 글자를 함께 본다.
 // 띠가 없는 화면이라 제목은 화면에서 숨긴 h1 하나다 — 제목 구조는 지키고 띠의 문장은 화면에 없다.
@@ -89,7 +90,7 @@ test('the band and the statement rise in order as the page opens, never later th
 })
 
 // 스크롤 등장: 제목 「이력」은 가림, 줄은 글자만 떠오른다(홈과 같은 클래스 · 값). 이력은 첫 화면에 걸리므로 서버 HTML은 열린 채로 내고,
-// 마운트 뒤 아직 발동선에 닿지 않은 것만 닫는다 — 첫 화면의 줄은 그대로 보이고, 아래 줄은 숨어서 아래로 밀린 채 기다린다.
+// 마운트 때 화면 아래로 완전히 벗어난 것만 닫는다 — 첫 화면의 줄(발동선과 화면 아래 끝 사이의 띠에 걸친 줄 포함)은 그대로 보이고, 아래 줄은 숨어서 아래로 밀린 채 기다린다.
 // 맨 아래 줄은 들어온 뒤 첫 줄과 같은 지연으로 시작한다(차례는 함께 들어온 줄 사이에서만 매긴다).
 const rowParts = (page: Page, n: number) =>
   page.locator('main .history-row').nth(n).evaluate((row) =>
@@ -496,6 +497,16 @@ test.describe('links while rising', () => {
     expect(box.moving).toBe(true) // 아직 떠오르는 중에 누른다
     await page.mouse.click(box.x, box.y)
     await expect(page).toHaveURL(/\/work\/homepage\/$/)
+  })
+  // 닫힌 줄의 링크가 화면 아래 끝 띠에 있으면 초점이 가도 스크롤이 없어 관찰자가 열지 않는다 — 초점이 들어오면 그 줄이 곧바로 열린다
+  test('a closed row opens at once when its 작업 → takes keyboard focus in the band', async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 1440, height: 560 }) // 마운트 때 열네 줄이 모두 닫힌다
+    await page.goto('/about/')
+    await hydrated(page)
+    const links = page.locator('main .history-row .history-more')
+    await expect(links).toHaveCount(2)
+    const got = await tabIntoBand(page, links.nth(1), browserName)
+    expect(got).toEqual({ before: 0, after: 1, focused: true, scrolled: false })
   })
 })
 

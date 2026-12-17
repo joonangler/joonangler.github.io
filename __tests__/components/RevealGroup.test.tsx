@@ -130,6 +130,22 @@ describe('RevealGroup', () => {
     expect(observers[0].targets).not.toContain(all[6]) // 한 번만
   })
 
+  // 키보드 초점이 닫힌 줄 안으로 들어오면(화면 아래 끝 띠라 스크롤이 없어도) 그 줄만 곧바로 열고 관찰에서 뺀다
+  it('opens a closed row at once when focus comes into it, and only that row', () => {
+    vi.stubGlobal('IntersectionObserver', FakeObserver)
+    const { container } = draw()
+    const all = rows(container)
+    const part = all[5].querySelector<HTMLElement>('.part')!
+    act(() => {
+      part.dispatchEvent(new FocusEvent('focusin', { bubbles: true }))
+    })
+    expect([open(all[5]), open(part), part.style.transition]).toEqual([true, true, ''])
+    expect(open(all[5].querySelector('.rail')!)).toBe(false)
+    expect([open(all[4]), open(all[6])]).toEqual([false, false])
+    expect(observers[0].targets).not.toContain(all[5])
+    expect(observers[0].targets).toContain(all[6])
+  })
+
   it('closes nothing where there is no observer', () => {
     vi.stubGlobal('IntersectionObserver', undefined)
     const { container } = draw()
