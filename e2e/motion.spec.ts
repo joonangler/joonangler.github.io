@@ -1,4 +1,5 @@
 import { test, expect } from '@playwright/test'
+import { tabIntoBand } from './helpers/focus-reveal'
 
 test.describe('reduced motion', () => {
   test.use({ reducedMotion: 'reduce' })
@@ -59,7 +60,8 @@ test('without reduced motion the work case band canvas moves', async ({ page }) 
   expect(a.equals(await page.locator('canvas').first().screenshot())).toBe(false)
 })
 
-// 위 모션 줄이기 시험(작업 사례)의 짝 — 아직 안 본 제목은 닫힌 clip-path로 기다린다. 소개는 스크롤 등장이 없어 작업 사례의 마지막 구역 제목으로 잰다
+// 위 모션 줄이기 시험(작업 사례)의 짝 — 아직 안 본 제목은 닫힌 clip-path로 기다린다. 작업 사례의 마지막 구역 제목은 어느 화면 크기에서도 첫 화면 밖이라 여기서 잰다
+// (소개의 「이력」 제목은 흔한 화면 크기에서 첫 화면에 걸려 열린 채로 나온다 — 소개의 닫힌 제목은 about.spec이 낮은 화면에서 잰다)
 test('without reduced motion an unseen work case title waits clipped', async ({ page }) => {
   await page.goto('/work/ondobeach/')
   const last = page.getByRole('heading', { level: 2, name: '주소', exact: true })
@@ -75,6 +77,19 @@ test('without reduced motion an unseen shot waits offset below', async ({ page }
   await expect(last).toHaveCount(1)
   expect(await last.evaluate((n) => getComputedStyle(n).transform)).not.toBe('none')
 })
+
+// 아직 안 연 등장 안의 링크가 화면 아래 끝 띠에서 키보드 초점을 받으면 — 스크롤이 없어 관찰자가 열지 않는다 — 곧바로 열린다
+for (const name of ['작업 전체 보기', '글 전체 보기']) {
+  test(`home: ${name} shows at once when it takes keyboard focus in the band`, async ({ page, browserName }) => {
+    await page.setViewportSize({ width: 1440, height: 900 })
+    await page.goto('/')
+    await page.waitForFunction(() => (window as unknown as { __hydrated?: boolean }).__hydrated === true, undefined, { polling: 100 })
+    const link = page.getByRole('link', { name, exact: true })
+    await expect(link).toHaveCount(1)
+    const got = await tabIntoBand(page, link, browserName)
+    expect(got).toEqual({ before: 0, after: 1, focused: true, scrolled: false })
+  })
+}
 
 test('words rise one after another when scripts run', async ({ page }) => {
   await page.goto('/')

@@ -56,23 +56,35 @@ test.describe('new screens without javascript', () => {
   }
 })
 
-// 소개의 「이메일」: 스크립트가 없으면 메일 링크(복사 단추는 동작할 수 없어 숨는다), 있으면 복사 단추(메일 링크는 숨는다). 어느 쪽이든 낱말 하나다
-test.describe('the mail word', () => {
-  test.describe('without javascript', () => {
-    test.use({ javaScriptEnabled: false })
-    test('is a mail link and the copy button is not shown', async ({ page }) => {
-      await page.goto('/about/')
-      const link = page.locator('main').getByRole('link', { name: '이메일', exact: true })
-      await expect(link).toBeVisible()
-      expect(await link.getAttribute('href')).toMatch(/^mailto:/)
-      await expect(page.getByRole('button', { name: '이메일 주소 복사', exact: true })).toBeHidden()
+// 소개의 「이메일」: 스크립트가 있든 없든 같은 메일 링크 하나다 — 모양(상자 · 글자 · 밑줄)과 동작(메일 주소로 가는 링크)이 같고 단추는 없다
+test('the mail word is the same mail link with and without javascript', async ({ browser }) => {
+  const look = async (javaScriptEnabled: boolean) => {
+    const context = await browser.newContext({ javaScriptEnabled, viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' })
+    const page = await context.newPage()
+    await page.goto('/about/')
+    const link = page.locator('main').getByRole('link', { name: '이메일', exact: true })
+    await expect(link).toBeVisible()
+    await expect(page.locator('main a[href^="mailto:"]')).toHaveCount(1)
+    await expect(page.locator('main button')).toHaveCount(0)
+    if (javaScriptEnabled) await page.waitForLoadState('networkidle')
+    const got = await link.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      const cs = getComputedStyle(el)
+      return {
+        js: document.documentElement.classList.contains('js'),
+        href: el.getAttribute('href')!.startsWith('mailto:') && !el.getAttribute('href')!.includes('?'),
+        target: el.getAttribute('target'),
+        box: [r.x, r.y + scrollY, r.width, r.height].map(Math.round),
+        style: [cs.display, cs.fontSize, cs.fontWeight, cs.color, cs.textDecorationLine, cs.cursor],
+      }
     })
-  })
-  test.describe('with javascript', () => {
-    test('is the copy button and the mail link is not shown', async ({ page }) => {
-      await page.goto('/about/')
-      await expect(page.getByRole('button', { name: '이메일 주소 복사', exact: true })).toBeVisible()
-      await expect(page.locator('main').getByRole('link', { name: '이메일', exact: true })).toBeHidden()
-    })
-  })
+    await context.close()
+    return got
+  }
+  const off = await look(false)
+  const on = await look(true)
+  expect([off.js, on.js]).toEqual([false, true]) // 두 쪽을 실제로 갈랐다
+  expect(on.href).toBe(true)
+  expect(on.target).toBeNull()
+  expect({ ...on, js: null }).toEqual({ ...off, js: null })
 })
