@@ -33,7 +33,6 @@ export const SITE_CONFIG = {
   locale: 'ko_KR',
   author: {
     name: process.env.NEXT_PUBLIC_AUTHOR_NAME || 'Blog Author',
-    image: process.env.NEXT_PUBLIC_AUTHOR_IMAGE || '/favicon.svg'
   },
   social: {
     twitter: process.env.NEXT_PUBLIC_TWITTER_HANDLE || undefined,
@@ -45,7 +44,7 @@ export const SITE_CONFIG = {
 } as const
 
 /**
- * 메일 주소(소개 프로필 띠의 「이메일」이 복사한다). `NEXT_PUBLIC_AUTHOR_EMAIL`에서만 읽는다.
+ * 메일 주소(소개 프로필 띠의 「이메일」이 가리키는 메일 링크). `NEXT_PUBLIC_AUTHOR_EMAIL`에서만 읽는다.
  * 운영 빌드에서 비어 있으면 멈춘다(주소 없는 소개 화면이 나가지 않게). 개발·시험에서는 빈 값을 허용한다.
  * NEXT_PUBLIC_*는 `process.env.NEXT_PUBLIC_X`로 직접 써야 빌드에 박히므로 환경 객체를 넘기지 않는다.
  */

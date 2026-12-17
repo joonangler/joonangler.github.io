@@ -1207,30 +1207,6 @@
       text-decoration-color: var(--ink-2);
     }
   }
-  /* 「이메일」: 하이드레이션이 끝나 단추에 data-ready가 붙으면 복사 단추, 그 전에는(스크립트가 없거나 아직 실리는 중이거나
-     숨김 안전 장치가 js를 떼도) 메일 링크 — 누르면 아무 일도 없는 단추가 보이는 틈이 없다.
-     아래 누르는 자리 규칙이 .about-link에 display를 주므로 두 클래스를 겹쳐 그보다 앞선다 */
-  .about-link.email-word__button {
-    display: none;
-    cursor: pointer;
-  }
-  .js .about-link.email-word__button[data-ready] {
-    display: inline-block;
-  }
-  .js .about-link.email-word__link[data-ready] {
-    display: none;
-  }
-  .email-word__button[data-copied] {
-    color: var(--ink-2);
-    text-decoration-color: transparent;
-  }
-  /* 복사가 막혔을 때 펼친 주소 — 선택해 둔 글자 */
-  .email-word__address {
-    font-size: 17px;
-    color: var(--ink);
-    overflow-wrap: anywhere;
-  }
-
   /* 문장 — 지금까지의 소개 도입 문단과 같은 단계 */
   .about-statement {
     margin: clamp(40px, 6vw, 72px) 0 0;
@@ -1244,6 +1220,29 @@
   }
   .about-statement__lead {
     white-space: nowrap;
+  }
+
+  /* 쪽이 열릴 때의 등장: 홈 첫 화면과 같은 장치 — CSS 애니메이션이라 하이드레이션을 기다리지 않고, 숨김(opacity 0에서 시작)은 html.js 아래에서만 건다.
+     차례는 사진 → 이름 → 간단 소개 → 링크 줄 → 문장. 값은 홈의 것만 쓴다: 덧글의 떠오름(rise-s 520ms), 시작 지연은 첫 화면 낱말의 지연 차례(0 · 90 · 170 · 240 · 300ms).
+     마지막 지연을 덧글의 460ms보다 짧게 둔 것은 쪽에서 가장 큰 그리기 요소(문장)가 늦게 그려지지 않게 하려는 것이다 */
+  .js .about-photo,
+  .js .about-name,
+  .js .about-bio,
+  .js .about-links,
+  .js .about-statement {
+    animation: rise-s 520ms var(--ease-out) both;
+  }
+  .js .about-name {
+    animation-delay: 90ms;
+  }
+  .js .about-bio {
+    animation-delay: 170ms;
+  }
+  .js .about-links {
+    animation-delay: 240ms;
+  }
+  .js .about-statement {
+    animation-delay: 300ms;
   }
 
   /* 이력: 가름선 없이 간격과 작은 꼬리표 제목으로만 */
@@ -1378,6 +1377,11 @@
     }
   }
 
+  /* 이름 글자: 스크롤 등장(.rise-in)이 그래프 조각을 빼고 글자만 옮기도록 감싼 블록 — 줄바꿈과 첫 줄의 자리는 감싸기 전과 같다 */
+  .history-name__text {
+    display: block;
+  }
+
   /* 그래프 조각(HistoryRail): 이름의 정적 위치(첫 줄 위)에 붙고 반 줄 아래로 내려 점이 첫 줄 가운데에 선다. 가로는 줄 상자의 왼쪽 끝 기준 */
   .history-rail {
     position: absolute;
@@ -1456,6 +1460,12 @@
     box-shadow: 0 0 0 2.5px var(--bg);
   }
   /* 강제 색 모드는 배경으로 그린 선 · 점을 지우고 SVG 굽이만 남기며, 배경을 빼는 인쇄도 조각만 남긴다 — 장식은 통째로 감추고 글자와 꼬리표만 둔다 */
+  /* 인쇄: 첫 화면에 걸려 열린 채로 둔 제목(.reveal.is-in)은 열린 가림(inset 0)이 홈의 인쇄 규칙(clip-path: none)보다 명시도가 높다 — 소개 쪽에서 가림을 걷는다 */
+  @media print {
+    .js .about-history .reveal.is-in {
+      clip-path: none;
+    }
+  }
   @media (forced-colors: active), print {
     .history-rail {
       display: none;
@@ -1511,6 +1521,15 @@
     .about-link,
     .history-more {
       transition: none;
+    }
+    /* 홈 첫 화면과 같다: 움직임 없이 짧게 또렷해지기만 한다 */
+    .js .about-photo,
+    .js .about-name,
+    .js .about-bio,
+    .js .about-links,
+    .js .about-statement {
+      animation: fade 300ms ease both;
+      animation-delay: 0ms;
     }
   }
 }

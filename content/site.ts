@@ -75,7 +75,7 @@ export const ABOUT_PAGE: {
     {
       kind: 'personal',
       lane: 2,
-      when: '2026.10 – 지금',
+      when: '2026.10 – 진행 중',
       name: '개인 홈페이지',
       desc: '기존 블로그에 작업과 소개를 더해 홈페이지로 개편하고 확장합니다.',
       link: { href: '/work/homepage/', label: '개인 홈페이지 작업 보기' },
