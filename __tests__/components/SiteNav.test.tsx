@@ -5,7 +5,8 @@ import { SiteNav } from '@/components/site/SiteNav'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/posts/hello/' }))
 
-// jsdom에는 matchMedia가 없다 — 한 줄 내비가 되는 폭 경계((min-width: 345px), globals.css의 접힘 경계 max-width: 344px의 윗폭) 쪽 변화를 손으로 쏠 수 있게 스텁한다.
+// jsdom에는 matchMedia가 없다 — 접힌 폭 질의(not all and (min-width: 345px), globals.css의 접힘 경계와 같은 꼴)의 변화를 손으로 쏠 수 있게 스텁한다.
+// 이 질의가 참이면 접힌 폭, 거짓이면 한 줄 폭이다. 다른 꼴의 질의는 늘 거짓으로 돌려 컴포넌트가 질의를 바꿔 쓰면 아래 시험이 실패한다.
 let wideNow = false
 let onWideChange: (() => void) | undefined
 beforeEach(() => {
@@ -13,7 +14,7 @@ beforeEach(() => {
   onWideChange = undefined
   vi.stubGlobal('matchMedia', (query: string) => ({
     get matches() {
-      return query === '(min-width: 345px)' && wideNow
+      return query === 'not all and (min-width: 345px)' && !wideNow
     },
     addEventListener: (_: string, fn: () => void) => {
       onWideChange = fn

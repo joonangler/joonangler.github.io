@@ -15,10 +15,16 @@ function isOpen(el: HTMLElement | null): boolean {
 }
 
 /**
- * 이 폭(px)부터는 이름과 탭 셋이 한 줄에 들어가 접지 않는다. globals.css의 내비 접힘 경계(max-width: 이 값 − 1)와 같은 값이다.
+ * 이 폭(px)부터는 이름과 탭 셋이 한 줄에 들어가 접지 않는다. globals.css의 내비 접힘 경계(`not all and (min-width: 이 값)`)와 같은 값이다.
  * e2e/helpers/nav.ts의 같은 이름 값과도 짝이다 — 셋을 함께 바꾼다.
  */
 const NAV_FOLD_BELOW = 345
+
+/**
+ * 접힌 폭의 질의. 스타일의 접힘 블록과 글자까지 같은 꼴이다 — 「이 값 이상이 아니다」로 써야 폭이 정수 사이의 소수일 때도(화면 배율이 정수가
+ * 아닌 환경) 스타일이 접은 폭과 이 질의가 참인 폭이 같다. 「max-width: 이 값 − 1」로 쓰면 344와 345 사이에서 둘 다 거짓이 된다.
+ */
+const FOLDED_QUERY = `not all and (min-width: ${NAV_FOLD_BELOW}px)`
 
 /**
  * 떠 있는 내비. 한 줄에 들어가지 않는 좁은 화면(NAV_FOLD_BELOW 아래)에서는 「메뉴」 단추로 탭 상자를 연다.
@@ -39,14 +45,14 @@ export function SiteNav() {
   }, [])
 
   // 좁은 화면에서 열어 둔 채 폭이 넓어지면(가로 전환) 열린 popover는 최상층에 떠 뷰포트 모서리에 남는다 — 닫는다.
-  // 경계는 globals.css의 접힘 경계(max-width: NAV_FOLD_BELOW − 1)의 바로 윗폭이다.
+  // 접힌 폭이 아니게 되는 순간이 globals.css의 접힘 경계다(같은 질의).
   useEffect(() => {
-    const wide = window.matchMedia(`(min-width: ${NAV_FOLD_BELOW}px)`)
+    const folded = window.matchMedia(FOLDED_QUERY)
     const onChange = () => {
-      if (wide.matches && isOpen(panel.current)) panel.current?.hidePopover()
+      if (!folded.matches && isOpen(panel.current)) panel.current?.hidePopover()
     }
-    wide.addEventListener('change', onChange)
-    return () => wide.removeEventListener('change', onChange)
+    folded.addEventListener('change', onChange)
+    return () => folded.removeEventListener('change', onChange)
   }, [])
 
   return (
