@@ -99,6 +99,10 @@ for (const scale of SCALES) {
     test('the folded block applies: the menu button shows and no tab is visible until it is pressed', async ({ scaledPage }) => {
       const page = await scaledPage(scale, W - 1)
       await openHome(page)
+      // 이 시험이 소수 폭에서 도는 것을 여기서도 단정한다(배율이 정수가 되면 틈이 없는 폭에서 통과해 버린다)
+      const seen = await seenWidth(page)
+      expect(seen).toBeGreaterThan(W - 1 + 0.1)
+      expect(seen).toBeLessThan(W - 0.1)
       expect(await appliedBlock(page)).toBe('fold')
       await expect(menuButton(page)).toBeVisible()
       await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false')
