@@ -56,19 +56,23 @@ test.describe('new screens without javascript', () => {
   }
 })
 
-test.describe('copy button', () => {
+// 소개의 「이메일」: 스크립트가 없으면 메일 링크(복사 단추는 동작할 수 없어 숨는다), 있으면 복사 단추(메일 링크는 숨는다). 어느 쪽이든 낱말 하나다
+test.describe('the mail word', () => {
   test.describe('without javascript', () => {
     test.use({ javaScriptEnabled: false })
-    test('is not shown — it cannot work, the address stays as text and a link', async ({ page }) => {
+    test('is a mail link and the copy button is not shown', async ({ page }) => {
       await page.goto('/about/')
-      await expect(page.locator('.email-copy__address')).toBeVisible()
-      await expect(page.getByRole('button', { name: '복사' })).toBeHidden()
+      const link = page.locator('main').getByRole('link', { name: '이메일', exact: true })
+      await expect(link).toBeVisible()
+      expect(await link.getAttribute('href')).toMatch(/^mailto:/)
+      await expect(page.getByRole('button', { name: '이메일' })).toBeHidden()
     })
   })
   test.describe('with javascript', () => {
-    test('is shown', async ({ page }) => {
+    test('is the copy button and the mail link is not shown', async ({ page }) => {
       await page.goto('/about/')
-      await expect(page.getByRole('button', { name: '복사' })).toBeVisible()
+      await expect(page.getByRole('button', { name: '이메일' })).toBeVisible()
+      await expect(page.locator('main').getByRole('link', { name: '이메일', exact: true })).toBeHidden()
     })
   })
 })
