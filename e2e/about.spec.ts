@@ -288,10 +288,11 @@ test.describe('history graph dots', () => {
   })
 })
 
-// 「이력」 제목은 프로필 띠의 이름과 같은 글자 단계다 — 크기 clamp(24px, 2.2vw, 30px) · 자간 -0.03em · 줄 높이 1.2, 굵기는 600
-for (const [width, type] of [
-  [390, ['24px', '-0.72px', '28.8px', '600']],
-  [1440, ['30px', '-0.9px', '36px', '600']],
+// 「이력」 제목은 프로필 띠의 이름과 같은 글자 단계다 — 크기 clamp(24px, 2.2vw, 30px) · 자간 -0.03em · 줄 높이 1.2, 굵기는 600.
+// 자간과 줄 높이는 수로 견준다 — WebKit은 줄 높이를 28.800001px처럼 낸다
+for (const [width, size, tracking, leading] of [
+  [390, '24px', -0.72, 28.8],
+  [1440, '30px', -0.9, 36],
 ] as const) {
   test(`${width}px: the history title is set at the name's type step`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 })
@@ -300,9 +301,12 @@ for (const [width, type] of [
     await expect(title).toHaveCount(1)
     const got = await title.evaluate((el) => {
       const cs = getComputedStyle(el)
-      return [cs.fontSize, cs.letterSpacing, cs.lineHeight, cs.fontWeight]
+      return { size: cs.fontSize, tracking: parseFloat(cs.letterSpacing), leading: parseFloat(cs.lineHeight), weight: cs.fontWeight }
     })
-    expect(got).toEqual(type)
+    expect(got.size).toBe(size)
+    expect(got.tracking).toBeCloseTo(tracking, 2)
+    expect(got.leading).toBeCloseTo(leading, 2)
+    expect(got.weight).toBe('600')
   })
 }
 
