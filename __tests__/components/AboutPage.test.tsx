@@ -1,159 +1,189 @@
-import fs from 'fs'
-import os from 'os'
-import path from 'path'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { render, screen } from '@testing-library/react'
 import AboutPage, { generateMetadata } from '@/app/about/page'
 import { AboutSections } from '@/components/about/AboutSections'
-import { aboutRoles } from '@/lib/about'
-import { ABOUT_PAGE } from '@/content/site'
 import type { Channel } from '@/lib/channels'
 
-// 시험이 만든 빈 폴더는 끝나면 지운다
-const temps: string[] = []
-const emptyDir = (prefix: string) => {
-  const d = fs.mkdtempSync(path.join(os.tmpdir(), prefix))
-  temps.push(d)
-  return d
-}
-afterEach(() => {
-  vi.unstubAllEnvs()
-  for (const d of temps.splice(0)) fs.rmSync(d, { recursive: true, force: true })
-})
+afterEach(() => vi.unstubAllEnvs())
 
-const gh: Channel = { id: 'github', name: 'GitHub', href: 'https://github.com/example', note: '이 홈페이지와 공개한 코드가 있습니다.' }
+// 화면의 글은 확정 문안의 글자 그대로 적는다 — 문안 객체를 읽으면 객체가 틀려도 통과한다
+const BIO = '바다 루어 낚시를 즐기며, 소프트웨어 엔지니어링 전반과 수익화에 관심이 많습니다.'
+const STATEMENT =
+  '안정적인 시스템과 높은 품질의 소프트웨어를 지향하며, 그것이 비즈니스와 사용자에게 가치를 전달하고 실제로 쓰이게 하는 일에 집중합니다. 그리고 기술과 제품 사이에서 고민하고 배운 것들을 기록합니다.'
+const ALT = '바다에서 낚은 오징어를 들고 있는 모습'
+// 이력 열네 줄(새 것이 위): [기간, 이름, 설명]. 설명이 없는 줄은 null. 확정 문안 표의 글자를 그대로 옮겨 적는다 —
+// 기간 한 글자 · 설명의 띄어쓰기 하나가 바뀌어도, 줄이 빠지거나 자리가 바뀌어도 실패한다
+const ROWS: [string, string, string | null][] = [
+  ['2026.10 – 지금', '개인 홈페이지', '기존 블로그에 작업과 소개를 더해 홈페이지로 개편하고 확장합니다.'],
+  ['2026.08', '바다 수온 지도 서비스 (온도비치)', '해수욕장과 해양 관측소의 수온 데이터를 모아 보여 주는 웹 서비스를 개발하고 배포했습니다.'],
+  ['2025.10', '개인 블로그 제작', null],
+  ['2024.06', '정보처리기사 취득', null],
+  ['2023.12 – 2024.06', '백엔드 개발 과정 수료', '한화시스템 BEYOND SW 캠프에서 Java · Spring과 배포 자동화를 배웠습니다.'],
+  ['2018.10 – 2023.04', '소프트웨어 개발사', '안드로이드 앱과 웹 프론트를 개발했습니다. 여러 프로젝트에서 정적 분석의 중대한 결함을 0건으로 줄이고, 모바일 접근성 품질인증을 받는 데 기여했습니다.'],
+  ['2021.01 – 2023.02', '뷰티 기기 연동 앱', '피부 관리 기기의 사용 일정과 이력을 관리하는 앱에서 기기 통신(MQTT)과 회원 연동을 구현했습니다.'],
+  ['2020.10 – 2020.11', '유통 상품 정보 시연 앱', 'QR 코드를 읽어 상품 정보를 불러오는 기능을 구현했습니다.'],
+  ['2020.08 – 2020.09', '유소년 체력 관리 앱', '체력 측정 기록과 운동 처방을 관리하는 MVP 앱을 만들었습니다.'],
+  ['2020.02 – 2020.07', '유동 인구 분석 서비스 웹', '지역별 활동 인원을 지도 위에 겹쳐 보여 주는 화면을 구현했습니다.'],
+  ['2020.02 – 2020.03', '제품 매뉴얼 관리 웹', '사내 제품 매뉴얼을 등록하고 조회하는 화면을 구현했습니다.'],
+  ['2019.11 – 2019.12', '가상 피팅 시연 앱', '3D 아바타에 옷을 입혀 보는 시연 앱에서 카메라 얼굴 인식을 구현했습니다.'],
+  ['2019.05 – 2020.03', '암호화폐 지갑 앱', '소셜 로그인, 푸시 알림, 앱 설정 기능을 구현했습니다.'],
+  ['2018.11 – 2019.03', '커피 전문점 매장 · 주문 관리 앱', '매장 관리자가 메뉴와 옵션을 관리하는 기능을 구현했습니다.'],
+]
+const NAMES = ROWS.map(([, name]) => name)
+
+const gh: Channel = { id: 'github', name: 'GitHub', href: 'https://github.com/example' }
 const MAIL = 'someone@example.com'
+const draw = (channels: Channel[] = [gh], email = MAIL) => render(<AboutSections channels={channels} email={email} />)
 
-describe('AboutSections', () => {
-  it('draws the intro and the four sections in order', () => {
-    render(<AboutSections roles={aboutRoles(1)} channels={[gh]} email={MAIL} />)
-    expect(screen.getAllByRole('heading', { level: 2 }).map((h) => h.textContent)).toEqual(['하는 일', 'AI를 쓰는 방식', '다루는 기술', '연락 · 채널'])
-    expect(screen.getByText(ABOUT_PAGE.intro[0])).toBeTruthy()
-    expect(screen.getByText(ABOUT_PAGE.intro[1])).toBeTruthy()
-    expect(screen.getByText(ABOUT_PAGE.ai)).toBeTruthy()
+describe('AboutSections — profile band and statement', () => {
+  it('draws the photo, the name (not a heading), the short bio and the statement as written', () => {
+    const { container } = draw()
+    const img = screen.getByRole('img', { name: ALT })
+    expect(img.getAttribute('src')).toBe('/images/about-portrait.jpg')
+    expect([img.getAttribute('width'), img.getAttribute('height')]).toEqual(['420', '588'])
+    expect(container.querySelector('.about-name')!.textContent).toBe('Joonangler')
+    expect(screen.queryByRole('heading', { name: 'Joonangler' })).toBeNull()
+    expect(container.querySelector('.about-bio')!.textContent).toBe(BIO)
+    expect(container.querySelector('.about-statement')!.textContent).toBe(STATEMENT)
   })
-  it('keeps each role one sentence run: bold lead, then the body', () => {
-    const { container } = render(<AboutSections roles={aboutRoles(1)} channels={[gh]} email={MAIL} />)
-    const items = [...container.querySelectorAll('.about-roles > li')]
-    expect(items.map((li) => li.textContent)).toEqual([
-      '만들어 운영합니다. 생각한 것을 서비스로 만들어 내놓고, 내놓은 뒤에도 직접 운영합니다. 지금 운영 중인 것은 수온 지도 서비스 온도비치입니다.',
-      '기록합니다. 만들고 운영하며 겪은 것을 글로 남깁니다. 잘된 것과 안 된 것을 함께 적습니다.',
-    ])
-    expect(items.map((li) => li.querySelector('strong')?.textContent)).toEqual(['만들어 운영합니다.', '기록합니다.'])
+
+  it('has one section heading, 이력, and none of the old sections', () => {
+    draw()
+    expect(screen.getAllByRole('heading').map((h) => h.textContent)).toEqual(['이력'])
+    for (const gone of ['하는 일', 'AI를 쓰는 방식', '다루는 기술', '연락 · 채널']) {
+      expect(screen.queryByRole('heading', { name: gone })).toBeNull()
+    }
   })
-  it('lists the stack and the channel line as written', () => {
-    const { container } = render(<AboutSections roles={aboutRoles(1)} channels={[gh]} email={MAIL} />)
-    expect([...container.querySelectorAll('.work-stack li')].map((li) => li.textContent).join(', ')).toBe(
-      'Next.js, React, TypeScript, Tailwind CSS, MapLibre, PostgreSQL(PostGIS)',
-    )
-    expect([...container.querySelectorAll('.about-channels > li')].map((li) => li.textContent)).toEqual([
-      'GitHub — 이 홈페이지와 공개한 코드가 있습니다.',
-    ])
-    const a = screen.getByRole('link', { name: 'GitHub' })
-    expect([a.getAttribute('href'), a.getAttribute('target'), a.getAttribute('rel')]).toEqual([
+
+  it('puts the mail word first, then every channel as a word link — no address text, no channel notes', () => {
+    const { container } = draw()
+    const links = container.querySelector('.about-links')!
+    // 스크립트 없는 판의 메일 링크와 스크립트 판의 단추가 모두 「이메일」 한 낱말이다
+    const mailto = screen.getByRole('link', { name: '이메일' })
+    expect(mailto.getAttribute('href')).toBe(`mailto:${MAIL}`)
+    expect(screen.getAllByRole('button', { name: '이메일 주소 복사' })).toHaveLength(1)
+    const github = screen.getByRole('link', { name: 'GitHub' })
+    expect([github.getAttribute('href'), github.getAttribute('target'), github.getAttribute('rel')]).toEqual([
       'https://github.com/example',
       '_blank',
       'noopener noreferrer',
     ])
+    expect(links.contains(mailto) && links.contains(github)).toBe(true)
+    expect(mailto.compareDocumentPosition(github) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(container.textContent).not.toContain(MAIL)
+    expect(container.textContent).not.toContain('공개한 코드')
   })
-  // 연락 · 채널 구역: 메일 줄이 먼저, 채널 목록이 다음. 메일은 채널 목록의 항목이 아니다
-  it('puts the mail line first, then the channel list, and keeps the mail out of the list', () => {
-    const { container } = render(<AboutSections roles={aboutRoles(1)} channels={[gh]} email={MAIL} />)
-    const mail = screen.getByRole('link', { name: MAIL })
-    expect(mail.getAttribute('href')).toBe(`mailto:${MAIL}`)
-    expect(screen.getAllByRole('button', { name: '복사' })).toHaveLength(1)
-    const list = container.querySelector('.about-channels')!
-    expect(list.contains(mail)).toBe(false)
-    expect(list.querySelectorAll('li')).toHaveLength(1)
-    // 문서 순서: 메일 줄 → 채널 목록
-    expect(mail.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    // 같은 구역 안이다
-    const block = screen.getByRole('heading', { name: '연락 · 채널' }).closest('section, .home-block')!
-    expect(block.contains(mail) && block.contains(list)).toBe(true)
-  })
-  it('puts no sentence about taking work around the mail', () => {
-    const { container } = render(<AboutSections roles={aboutRoles(1)} channels={[gh]} email={MAIL} />)
-    const block = screen.getByRole('heading', { name: '연락 · 채널' }).closest('section, .home-block')!
-    const text = block.textContent ?? ''
-    expect(text).not.toMatch(/문의|맡|연락해|보내 주세요/)
-    expect(container.textContent).not.toContain('문의하기')
-  })
-  it('shows only the mail line when there are no channels', () => {
-    const { container } = render(<AboutSections roles={aboutRoles(1)} channels={[]} email={MAIL} />)
-    expect(screen.getByRole('heading', { name: '연락 · 채널' })).toBeTruthy()
-    expect(screen.getByRole('link', { name: MAIL })).toBeTruthy()
-    expect(container.querySelector('.about-channels')).toBeNull()
-  })
-  it('shows only the channel list when there is no mail value', () => {
-    const { container } = render(<AboutSections roles={aboutRoles(1)} channels={[gh]} email="" />)
-    expect(screen.getByRole('heading', { name: '연락 · 채널' })).toBeTruthy()
+
+  it('keeps the channels when there is no mail value, and drops the links row when there is nothing', () => {
+    const { container, unmount } = draw([gh], '')
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
-    expect(screen.queryByRole('button', { name: '복사' })).toBeNull()
-    expect(container.querySelectorAll('.about-channels > li')).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: '이메일 주소 복사' })).toBeNull()
+    expect(screen.getByRole('link', { name: 'GitHub' })).toBeTruthy()
+    unmount()
+    const empty = draw([], '')
+    expect(empty.container.querySelector('.about-links')).toBeNull()
+    expect(empty.container.querySelector('.about-name')).not.toBeNull() // 띠는 남는다 — 0개로 통과하지 않게
   })
-  it('has no contact section with neither mail nor channels', () => {
-    render(<AboutSections roles={aboutRoles(1)} channels={[]} email="" />)
-    expect(screen.queryByRole('heading', { name: '연락 · 채널' })).toBeNull()
-    expect(screen.queryByRole('heading', { name: '채널' })).toBeNull()
-    expect(screen.getAllByRole('heading', { level: 2 })).toHaveLength(3) // 다른 구역은 남는다 — 0개로 통과하지 않게
+
+  // 모두 첫 화면에서 이어지는 내용이다 — 숨김이 하이드레이션까지 글자를 잘라 두지 않게
+  it('puts no scroll reveal on the page', () => {
+    const { container } = draw()
+    expect(container.querySelector('.about-history')).not.toBeNull()
+    expect(container.querySelectorAll('.reveal, .rise-in')).toHaveLength(0)
   })
-  it('does not scroll-reveal the first-screen sections (하는 일 · AI를 쓰는 방식), and does the rest', () => {
-    render(<AboutSections roles={aboutRoles(1)} channels={[gh]} email={MAIL} />)
-    const t = screen.getAllByRole('heading', { level: 2 })
-    expect(t.map((h) => h.classList.contains('reveal'))).toEqual([false, false, true, true])
+})
+
+describe('AboutSections — history', () => {
+  it('draws fourteen rows in order, the eight projects nested in the company row', () => {
+    const { container } = draw()
+    const rows = [...container.querySelectorAll('.history-row')]
+    expect(rows.map((r) => r.querySelector('.history-name')!.textContent)).toEqual(NAMES)
+    const top = container.querySelector('.about-history > .history-list')!
+    expect(top.querySelectorAll(':scope > li')).toHaveLength(6)
+    const company = [...top.querySelectorAll(':scope > li')].find((li) => li.querySelector('.history-name')!.textContent === '소프트웨어 개발사')!
+    const nested = company.querySelector(':scope > ul')!
+    expect(nested.getAttribute('role')).toBe('list')
+    expect([...nested.querySelectorAll(':scope > li .history-name')].map((n) => n.textContent)).toEqual(NAMES.slice(6))
+  })
+
+  it('writes every period, name and description as the approved table', () => {
+    const { container } = draw()
+    const rows = [...container.querySelectorAll('.history-row')].map((r) => {
+      const desc = r.querySelector('.history-desc')
+      // 「작업 →」 링크는 설명 글자가 아니다 — 떼고 견준다(링크는 아래 시험이 본다)
+      const copy = desc?.cloneNode(true) as HTMLElement | undefined
+      copy?.querySelectorAll('.history-more').forEach((m) => m.remove())
+      return [r.querySelector('.history-when')!.textContent, r.querySelector('.history-name')!.textContent, copy ? copy.textContent!.trim() : null]
+    })
+    expect(rows).toEqual(ROWS)
+  })
+
+  it('tags only the six non-project rows, with plain labels', () => {
+    const { container } = draw()
+    const rows = [...container.querySelectorAll('.history-row')]
+    expect(rows.map((r) => r.querySelector('.history-kind')?.textContent ?? null)).toEqual([
+      '개인',
+      '개인',
+      '개인',
+      '자격',
+      '교육',
+      '회사',
+      ...Array(8).fill(null),
+    ])
+  })
+
+  it('links two rows with 작업 → to their work cases, each with its own accessible name', () => {
+    draw()
+    const more = screen.getAllByRole('link', { name: /작업 보기$/ })
+    expect(more.map((a) => a.textContent)).toEqual(['작업 →', '작업 →'])
+    // next/link는 시험 환경에서 끝 슬래시를 뗀다(설정이 반영되지 않는다) — 떼고 견준다
+    expect(more.map((a) => [a.getAttribute('aria-label'), a.getAttribute('href')!.replace(/\/$/, '')])).toEqual([
+      ['개인 홈페이지 작업 보기', '/work/homepage'],
+      ['온도비치 작업 보기', '/work/ondobeach'],
+    ])
+    expect(screen.getAllByRole('link', { name: /작업/ })).toHaveLength(2)
+  })
+
+  it('draws one decorative rail per row, hidden from assistive technology, with one dot each', () => {
+    const { container } = draw()
+    const rails = [...container.querySelectorAll('.history-rail')]
+    expect(rails).toHaveLength(14)
+    expect(rails.every((r) => r.getAttribute('aria-hidden') === 'true')).toBe(true)
+    expect(rails.map((r) => r.querySelectorAll('.history-rail__dot').length)).toEqual(Array(14).fill(1))
+    // 장식은 글자를 갖지 않는다 — 이름의 글자가 그대로 읽힌다
+    expect(rails.every((r) => r.textContent === '')).toBe(true)
   })
 })
 
 describe('about page', () => {
-  // lib/mdx가 글 폴더를 모듈이 읽힐 때 정하므로, 환경값을 바꾼 뒤 모듈을 새로 읽는다
-  it.each([
-    ['an empty posts folder', () => emptyDir('no-posts-')],
-    ['a folder with only a draft', () => path.join(__dirname, '../fixtures/posts-draft-only')],
-  ])('writes the upcoming record line for %s', async (_, dir) => {
-    vi.stubEnv('POSTS_DIR', dir())
-    vi.resetModules()
-    const { default: Page } = await import('@/app/about/page')
-    render(await Page())
-    expect(screen.getByText('기록하려 합니다.')).toBeTruthy()
-    expect(screen.queryByText('기록합니다.')).toBeNull()
-  })
-  it('writes 기록합니다 with published posts', async () => {
-    render(await AboutPage()) // 기본 POSTS_DIR = fixtures/posts
-    expect(screen.getByText('기록합니다.')).toBeTruthy()
-    expect(screen.queryByText('기록하려 합니다.')).toBeNull()
-  })
-  it('writes the two role lines and no take-work line', async () => {
-    const { container } = render(await AboutPage())
-    expect([...container.querySelectorAll('.about-roles > li strong')].map((e) => e.textContent)).toEqual(['만들어 운영합니다.', '기록합니다.'])
-    expect(container.textContent).not.toContain('일을 맡습니다')
-  })
-  // 메일 값은 환경값에서 읽는다 — 값이 있으면 링크 하나와 복사 단추 하나, 없으면 둘 다 없다
-  it('draws the mail link and the copy button once when the mail value is set', async () => {
+  // 메일 값은 환경값에서 읽는다 — 값이 있으면 메일 링크 하나와 단추 하나, 없으면 둘 다 없다
+  it('draws the mail word once when the mail value is set', () => {
     vi.stubEnv('NEXT_PUBLIC_AUTHOR_EMAIL', MAIL)
     vi.stubEnv('NEXT_PUBLIC_GITHUB_URL', 'https://github.com/example')
-    const { container } = render(await AboutPage())
+    const { container } = render(AboutPage())
     expect(container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(1)
-    expect(screen.getAllByRole('button', { name: '복사' })).toHaveLength(1)
-    expect(screen.getByRole('heading', { name: '연락 · 채널' })).toBeTruthy()
+    expect(screen.getAllByRole('button', { name: '이메일 주소 복사' })).toHaveLength(1)
   })
-  it('draws no mail line when the mail value is empty', async () => {
+  it('draws no mail word when the mail value is empty', () => {
     vi.stubEnv('NEXT_PUBLIC_AUTHOR_EMAIL', '')
     vi.stubEnv('NEXT_PUBLIC_GITHUB_URL', 'https://github.com/example')
-    const { container } = render(await AboutPage())
+    const { container } = render(AboutPage())
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
-    expect(screen.queryByRole('button', { name: '복사' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '이메일 주소 복사' })).toBeNull()
   })
-  // 띠를 없앴다 — 제목은 화면에서 숨긴 h1로 남아 제목 구조를 지키고, 띠의 한 문장은 화면에서 빠진다
-  it('keeps the title as the one hidden h1 and draws no band', async () => {
-    const { container } = render(await AboutPage())
+  // 띠를 없앤 화면이다 — 제목은 화면에서 숨긴 h1로 남아 제목 구조를 지킨다. .page-clear는 블로그 정렬 시험이 위 여백을 읽는 래퍼다
+  it('keeps the title as the one hidden h1 inside .page-clear and draws no band', () => {
+    const { container } = render(AboutPage())
     const h1 = screen.getAllByRole('heading', { level: 1 })
     expect(h1.map((h) => h.textContent)).toEqual(['소개'])
     expect(h1[0].classList.contains('sr-only')).toBe(true)
+    expect(h1[0].closest('.page-clear')).not.toBeNull()
     expect(container.querySelector('.page-band')).toBeNull()
     expect(container.querySelector('canvas')).toBeNull()
-    expect(screen.queryByText('혼자서, AI와 함께, 어디까지')).toBeNull()
   })
-  it('describes the page with the first intro sentence', () => {
-    expect(generateMetadata().description).toBe('Joonangler는 웹과 앱을 만들어 내놓고 운영하는 한 사람의 이름입니다.')
+  it('describes the page with the first sentence of the statement', () => {
+    expect(generateMetadata().description).toBe(
+      '안정적인 시스템과 높은 품질의 소프트웨어를 지향하며, 그것이 비즈니스와 사용자에게 가치를 전달하고 실제로 쓰이게 하는 일에 집중합니다.',
+    )
   })
 })

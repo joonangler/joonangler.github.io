@@ -1,57 +1,51 @@
-import { EmailCopy } from '@/components/contact/EmailCopy'
-import { Block } from '@/components/site/Block'
-import { WorkStack } from '@/components/work/WorkStack'
-import { ABOUT_PAGE, type AboutRole } from '@/content/site'
+import { AboutHistory } from '@/components/about/AboutHistory'
+import { EmailWord } from '@/components/about/EmailWord'
+import { ABOUT_PAGE } from '@/content/site'
 import type { Channel } from '@/lib/channels'
 
-/**
- * 소개의 띠 아래(설계 §9): 소개 문단 둘(제목 없음) → 하는 일 → AI를 쓰는 방식 → 다루는 기술 → 연락 · 채널(메일이나 채널이 있을 때만).
- * 연락 · 채널은 메일 줄(주소 · 복사 단추)이 먼저, 채널 목록이 다음이다. 메일은 채널 목록의 항목이 아니다.
- * 소개 문단과 「하는 일」 · 「AI를 쓰는 방식」은 첫 화면 안이라 스크롤 등장을 걸지 않는다 — 숨김이 하이드레이션까지 글자를 잘라 둔다.
- * 「하는 일」이 둘이 되면서 「AI를 쓰는 방식」 제목이 휴대폰 · 넓은 화면의 첫 화면 안으로 올라왔다.
- */
-export function AboutSections({ roles, channels, email }: { roles: AboutRole[]; channels: Channel[]; email: string }) {
+/** 문장의 앞 낱말 몇 개를 한 덩어리로 묶는다 — 「그리고 기술과」가 줄 끝에서 갈리지 않게(시안). 글자는 그대로다. */
+function NoWrapLead({ text, words }: { text: string; words: number }) {
+  const parts = text.split(' ')
   return (
-    <div className="home-sections">
-      <div className="about-intro">
-        <div className="site-wrap">
-          {ABOUT_PAGE.intro.map((p) => (
-            <p key={p}>{p}</p>
-          ))}
+    <>
+      <span className="about-statement__lead">{parts.slice(0, words).join(' ')}</span> {parts.slice(words).join(' ')}
+    </>
+  )
+}
+
+/**
+ * 소개의 구역 셋: 프로필 띠(사진 · 이름 · 간단 소개 · 이메일 · 채널) → 문장 → 이력. 구역 사이에 가름선은 없다.
+ * 모두 첫 화면에서 이어지는 내용이라 스크롤 등장을 걸지 않는다(숨김이 하이드레이션까지 글자를 잘라 둔다).
+ * 이름은 제목이 아니다 — 쪽의 h1은 화면에서 숨긴 「소개」다.
+ * 「이메일」은 메일 값이 있을 때만, 채널은 목록이 내는 것을 모두 낱말 링크로 그 옆에 둔다.
+ * 사진은 정적 export라 next/image의 이점이 없어 img를 직접 단다(작업 카드와 같다). 첫 화면 안이라 미루지 않는다.
+ */
+export function AboutSections({ channels, email }: { channels: Channel[]; email: string }) {
+  const { name, bio, photo, statement, historyTitle, history } = ABOUT_PAGE
+  return (
+    <div className="about site-wrap">
+      <div className="about-band">
+        <div className="about-photo">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src={photo.src} alt={photo.alt} width={photo.width} height={photo.height} decoding="async" />
         </div>
+        <p className="about-name">{name}</p>
+        <p className="about-bio">{bio}</p>
+        {(email || channels.length > 0) && (
+          <div className="about-links">
+            {email && <EmailWord email={email} />}
+            {channels.map((c) => (
+              <a key={c.id} className="about-link" href={c.href} target="_blank" rel="noopener noreferrer">
+                {c.name}
+              </a>
+            ))}
+          </div>
+        )}
       </div>
-      <Block title="하는 일" reveal={false}>
-        <ul role="list" className="about-roles">
-          {roles.map((r) => (
-            <li key={r.lead}>
-              <strong>{r.lead}</strong> {r.body.text}
-            </li>
-          ))}
-        </ul>
-      </Block>
-      <Block title="AI를 쓰는 방식" reveal={false}>
-        <p className="work-text">{ABOUT_PAGE.ai}</p>
-      </Block>
-      <Block title="다루는 기술">
-        <WorkStack items={ABOUT_PAGE.stack} />
-      </Block>
-      {(email || channels.length > 0) && (
-        <Block title="연락 · 채널">
-          {email && <EmailCopy email={email} />}
-          {channels.length > 0 && (
-            <ul role="list" className="about-channels">
-              {channels.map((c) => (
-                <li key={c.id}>
-                  <a href={c.href} target="_blank" rel="noopener noreferrer">
-                    {c.name}
-                  </a>{' '}
-                  — {c.note}
-                </li>
-              ))}
-            </ul>
-          )}
-        </Block>
-      )}
+      <p className="about-statement">
+        {statement[0]} <NoWrapLead text={statement[1]} words={2} />
+      </p>
+      <AboutHistory title={historyTitle} entries={history} />
     </div>
   )
 }

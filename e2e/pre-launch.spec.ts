@@ -25,7 +25,7 @@ for (const { path, h1 } of BANDLESS) {
 for (const width of [320, 390, 1440]) {
   test.describe(`${width}px`, () => {
     test.use({ viewport: { width, height: 800 } })
-    for (const sel of ['/work/|main .card', '/about/|main .about-intro p']) {
+    for (const sel of ['/work/|main .card', '/about/|main .about-band']) {
       const [path, first] = sel.split('|')
       test(`${path}: the first content starts below the floating nav`, async ({ page }) => {
         await page.goto(path)
@@ -38,26 +38,30 @@ for (const width of [320, 390, 1440]) {
   })
 }
 
-// 소개의 맨 아래 구역 「연락 · 채널」: 메일 줄(주소 · 복사 단추)이 먼저, 채널 목록이 다음이다. 일을 받는다는 문장은 없다.
-test.describe('about contact section', () => {
-  test('keeps the address first and the channels after it, with no intake guidance', async ({ page }) => {
+// 소개의 프로필 띠: 「이메일」이 먼저, 채널 낱말 링크가 다음이다. 메일 주소 글자와 일을 받는다는 문장은 화면에 없다.
+test.describe('about profile band', () => {
+  test('keeps the mail word first and the channels after it, with no address text and no intake guidance', async ({ page }) => {
     const res = await page.goto('/about/')
     expect(res!.status()).toBe(200)
-    const section = page.locator('main section', { has: page.getByRole('heading', { name: '연락 · 채널' }) })
-    await expect(section).toHaveCount(1)
-    await expect(section.locator('.email-copy__address')).toHaveCount(1)
-    await expect(section.locator('.about-channels a')).toHaveCount(1) // webServer.env의 GitHub 자리 주소
-    // 문서 순서: 메일 줄 → 채널 목록, 구역은 소개의 맨 아래
-    const order = await section.evaluate((el) => {
-      const mail = el.querySelector('.email-copy')!
-      const list = el.querySelector('.about-channels')!
-      return { mailFirst: !!(mail.compareDocumentPosition(list) & Node.DOCUMENT_POSITION_FOLLOWING), last: el.closest('.home-sections')!.lastElementChild === el }
+    const links = page.locator('main .about-band .about-links')
+    await expect(links).toHaveCount(1)
+    await expect(links.locator('a[href^="mailto:"]')).toHaveCount(1)
+    await expect(links.locator('a[target="_blank"]')).toHaveCount(1) // webServer.env의 GitHub 자리 주소
+    // 문서 순서: 메일 → 채널, 띠는 소개의 첫 구역
+    const order = await links.evaluate((el) => {
+      const mail = el.querySelector('a[href^="mailto:"]')!
+      const channel = el.querySelector('a[target="_blank"]')!
+      return { mailFirst: !!(mail.compareDocumentPosition(channel) & Node.DOCUMENT_POSITION_FOLLOWING), first: el.closest('.about')!.firstElementChild === el.closest('.about-band') }
     })
-    expect(order).toEqual({ mailFirst: true, last: true })
-    // 띠와 접수 안내는 없다 — 지우기 전 글자 그대로 찾아 0개임을 본다. 화면에 글이 있다는 양성 대조(주소 칸)를 함께 건다
+    expect(order).toEqual({ mailFirst: true, first: true })
+    // 주소 글자는 보이지 않는다 — 링크의 주소(webServer.env의 자리 주소)가 화면 글에 없다
+    const address = (await links.locator('a[href^="mailto:"]').getAttribute('href'))!.replace(/^mailto:/, '')
+    const text = await page.locator('main').innerText()
+    expect(text.length).toBeGreaterThan(5) // 양성 대조: 화면에 글이 있다
+    expect(text.includes(address), 'the address is not shown as text').toBe(false)
+    // 띠와 접수 안내 · 옛 구역은 없다 — 지우기 전 글자 그대로 찾아 0개임을 본다
     await expect(page.locator('.page-band')).toHaveCount(0)
-    expect((await page.locator('main').innerText()).length).toBeGreaterThan(5)
-    for (const gone of ['하려는 일을 알려 주세요', '보낼 때 적으면 좋은 것', '증상 화면', '오류 메시지', '배포할 곳', '먼저 상담으로', '결제 방법', '문의하기', '일을 맡습니다']) {
+    for (const gone of ['하려는 일을 알려 주세요', '보낼 때 적으면 좋은 것', '증상 화면', '오류 메시지', '배포할 곳', '먼저 상담으로', '결제 방법', '문의하기', '일을 맡습니다', 'AI를 쓰는 방식', '다루는 기술', '연락 · 채널']) {
       await expect(page.locator('main', { hasText: gone }), gone).toHaveCount(0)
     }
   })

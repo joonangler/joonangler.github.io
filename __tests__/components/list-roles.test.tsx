@@ -5,7 +5,6 @@ import Home from '@/app/page'
 import { SiteFooter } from '@/components/site/SiteFooter'
 import { WorkSections } from '@/components/work/WorkSections'
 import { AboutSections } from '@/components/about/AboutSections'
-import { aboutRoles } from '@/lib/about'
 import { getChannels } from '@/lib/channels'
 import { getWorkBySlug } from '@/lib/work'
 
@@ -30,12 +29,12 @@ describe('lists whose bullets are removed keep their list role', () => {
     vi.stubEnv('NEXT_PUBLIC_AUTHOR_EMAIL', 'someone@example.com')
     vi.stubEnv('NEXT_PUBLIC_GITHUB_URL', 'https://github.com/example')
     const classes = listStyleNoneClasses()
-    expect(classes.length).toBeGreaterThanOrEqual(5) // 푸터 링크 · 기록 · 기술 · 하는 일 · 채널. 자료가 바뀌어 0개가 되면 시험이 공허해진다
+    expect(classes.length).toBeGreaterThanOrEqual(4) // 푸터 링크 · 기록 · 기술 · 이력. 자료가 바뀌어 0개가 되면 시험이 공허해진다
     const views = [
       render(await Home()),
       render(<SiteFooter />),
       render(<WorkSections work={getWorkBySlug('one')!} body={null} />),
-      render(<AboutSections roles={aboutRoles(1)} channels={getChannels()} email="someone@example.com" />),
+      render(<AboutSections channels={getChannels()} email="someone@example.com" />),
     ]
     const missing: string[] = []
     const seen = new Set<string>()
