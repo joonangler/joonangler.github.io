@@ -94,7 +94,7 @@
 }
 
 @layer base {
-  /* 사이트 틀 토큰 (설계 §12-1). 강조색 없음. */
+  /* 사이트 틀 토큰 (설계 §12-1). 강조색은 없고, 이력의 종류 표시(점 · 꼬리표 바탕)에만 색 셋을 쓴다. */
   :root {
     --bg: #000;
     --ink: #fff;
@@ -109,6 +109,10 @@
     --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
     --pad: clamp(20px, 5vw, 64px);
     --max: 1320px;
+    /* 이력의 종류 색 — 검은 바탕에서 색각 검사를 거쳐 고른 셋. 점과 꼬리표 바탕에만 쓰고 글자에는 쓰지 않는다(회사는 흰색) */
+    --kind-personal: #338ced;
+    --kind-edu: #e76624;
+    --kind-cert: #00a888;
   }
 
   html {
@@ -688,7 +692,7 @@
   .home-grid > .home-body {
     grid-area: body;
   }
-  /* 홈이 아닌 구역(작업 사례·소개)의 제목과 본문 사이 */
+  /* 홈이 아닌 구역(작업 사례)의 제목과 본문 사이 */
   .service-block__body {
     margin-top: clamp(28px, 4vw, 48px);
   }
@@ -787,7 +791,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: stretch;
   }
-  /* 작업 목록 쪽: 띠 아래 격자 위 여백(소개의 .about-intro와 같다) */
+  /* 작업 목록 쪽: 띠 아래 격자 위 여백(소개의 프로필 띠 위 여백과 같다) */
   .work-list {
     padding-top: clamp(40px, 6vw, 72px);
   }
@@ -1106,62 +1110,9 @@
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
-
-  /* 소개(설계 §9): 띠 아래 제목 없는 소개 문단 둘, 하는 일 둘(굵은 첫 문장 + 뒤), 맨 아래 「연락 · 채널」(메일 줄 다음 채널 목록) */
-  .about-intro {
-    padding-top: clamp(40px, 6vw, 72px);
-  }
-  .about-intro p {
-    margin: 0;
-    max-width: 30em;
-    font-size: clamp(19px, 2vw, 22px);
-    line-height: 1.6;
-    letter-spacing: -0.01em;
-    color: var(--ink);
-    text-wrap: pretty;
-  }
-  .about-intro p + p {
-    margin-top: 0.9em;
-  }
-  .about-roles {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    max-width: 40em;
-    border-bottom: 1px solid var(--line);
-  }
-  .about-roles li {
-    padding: 20px 0;
-    border-top: 1px solid var(--line);
-    color: var(--ink-2);
-    text-wrap: pretty;
-  }
-  .about-roles strong {
-    font-weight: 600;
-    color: var(--ink);
-  }
-  .about-channels {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    color: var(--ink-2);
-  }
-  .about-channels a {
-    font-weight: 600;
-    color: var(--ink);
-    text-decoration: underline;
-    text-decoration-color: var(--line);
-    text-underline-offset: 4px;
-    transition: text-decoration-color 150ms;
-  }
-  @media (hover: hover) and (pointer: fine) {
-    .about-channels a:hover {
-      text-decoration-color: var(--ink-2);
-    }
-  }
 }
 
-/* ===== 구역 본문 (작업 사례 · 소개 공용) ===== */
+/* ===== 구역 본문 (작업 사례) ===== */
 @layer components {
   /* 구역 본문의 문단 */
   .service-block__body > p {
@@ -1171,47 +1122,383 @@
   }
 }
 
-/* ===== 메일 줄 (소개의 연락 · 채널) ===== */
+/* ===== 소개: 프로필 띠 → 문장 → 이력 ===== */
 @layer components {
-  .email-copy {
+  /* 위: .page-clear 112 + 띠 위 여백(작업 목록 .work-list와 같다). 아래: 홈 구역들의 아래 여백과 같다 */
+  .about {
+    padding-top: clamp(40px, 6vw, 72px);
+    padding-bottom: clamp(88px, 12vw, 150px);
+  }
+
+  /* 프로필 띠 — 넓은 화면: 사진 | 이름 · 간단 소개 · 낱말 링크(사진 높이의 가운데에 모인다).
+     좁은 화면: 사진 | 이름 · 낱말 링크, 간단 소개는 그 아래 폭 전체로 내려간다(아래 860px 규칙). 글 차례는 어느 폭에서나 같다 */
+  .about-band {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto auto 1fr;
+    grid-template-areas:
+      'photo .'
+      'photo name'
+      'photo bio'
+      'photo links'
+      'photo .';
+    column-gap: 32px;
+  }
+  /* 사진: 세로 카드 5:7, 모서리 16px(사이트 그림 둥글기). 테두리는 작업 카드 그림과 같은 옅은 안쪽 선 */
+  .about-photo {
+    grid-area: photo;
+    position: relative;
+    aspect-ratio: 5 / 7;
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .about-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .about-photo::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--img-outline);
+  }
+  .about-name {
+    grid-area: name;
+    margin: 0;
+    font-size: clamp(24px, 2.2vw, 30px);
+    font-weight: 650;
+    letter-spacing: -0.03em;
+    line-height: 1.2;
+    color: var(--ink);
+  }
+  .about-bio {
+    grid-area: bio;
+    margin: 8px 0 0;
+    max-width: 42em;
+    font-size: 17px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .about-links {
+    grid-area: links;
+    margin-top: 16px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 12px 20px;
+    gap: 8px 28px;
   }
-  .email-copy__address {
-    font-size: clamp(24px, 3.4vw, 44px);
+  /* 낱말 링크(이메일 · 채널). 누르는 자리 44px은 아래 초점 · 누르는 자리 규칙에서 */
+  .about-link {
+    font-size: 17px;
     font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1.15;
+    letter-spacing: -0.01em;
     color: var(--ink);
-    overflow-wrap: anywhere;
     text-decoration: underline;
     text-decoration-color: var(--line);
-    text-underline-offset: 6px;
+    text-underline-offset: 5px;
     transition: text-decoration-color 150ms;
   }
   @media (hover: hover) and (pointer: fine) {
-    .email-copy__address:hover {
+    .about-link:hover {
       text-decoration-color: var(--ink-2);
     }
   }
-  /* 복사는 스크립트가 있어야 동작한다 — 숨김 안전 장치가 js를 떼도 같이 감춰진다 */
-  .email-copy .btn {
+  /* 「이메일」: 스크립트가 있으면 복사 단추, 없으면(숨김 안전 장치가 js를 떼도) 메일 링크.
+     아래 누르는 자리 규칙이 .about-link에 display를 주므로 두 클래스를 겹쳐 그보다 앞선다 */
+  .about-link.email-word__button {
+    display: none;
+    cursor: pointer;
+  }
+  .js .about-link.email-word__button {
+    display: inline-block;
+  }
+  .js .about-link.email-word__link {
     display: none;
   }
-  .js .email-copy .btn {
-    display: inline-flex;
-  }
-  .email-copy__status {
-    flex-basis: 100%;
-    min-height: 1.6em;
+  .email-word__button[data-copied] {
     color: var(--ink-2);
-    font-size: 16px;
+    text-decoration-color: transparent;
   }
-  /* 메일 줄 아래의 채널 목록 */
-  .email-copy + .about-channels {
-    margin-top: 28px;
+  /* 복사가 막혔을 때 펼친 주소 — 선택해 둔 글자 */
+  .email-word__address {
+    font-size: 17px;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+
+  /* 문장 — 지금까지의 소개 도입 문단과 같은 단계 */
+  .about-statement {
+    margin: clamp(40px, 6vw, 72px) 0 0;
+    max-width: 30em;
+    font-size: clamp(19px, 2vw, 22px);
+    font-weight: 400;
+    line-height: 1.6;
+    letter-spacing: -0.01em;
+    color: var(--ink);
+    text-wrap: pretty;
+  }
+  .about-statement__lead {
+    white-space: nowrap;
+  }
+
+  /* 이력: 가름선 없이 간격과 작은 꼬리표 제목으로만 */
+  .about-history {
+    padding-top: clamp(88px, 13vw, 168px);
+  }
+  .about-label {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+
+  /* 목록. 줄 사이 간격은 줄의 아래 안쪽 여백이다 — 그래프의 선이 그 간격을 건너 이웃한 줄로 이어져야 해서 줄 상자가 간격까지 덮는다.
+     맨 윗줄은 열린 가지가 위로 흐려질 자리를 위 안쪽 여백으로 갖고, 그만큼 목록을 끌어올린다. 맨 아랫줄의 아래 여백(줄기가 흐려지는 자리)도 목록 밖으로 되돌린다 */
+  .history-list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    /* 그래프의 선 자리 셋(줄기 · 첫째 · 둘째)과 선 칸의 폭 */
+    --lane-0: 6px;
+    --lane-1: 28px;
+    --lane-2: 50px;
+    --rail-w: 78px;
+    --rail-ink: color-mix(in srgb, var(--ink) 26%, var(--bg)); /* 선 — 줄 경계에서 겹쳐도 짙어지지 않게 불투명한 값 */
+    --bend: 26px; /* 가지가 갈라지고 합쳐지는 굽이의 높이 */
+    --tail: 30px; /* 끝이 흐려지는 길이 */
+    --row-gap: 28px;
+  }
+  .about-label + .history-list {
+    margin-top: calc(clamp(28px, 4vw, 48px) - 24px);
+    margin-bottom: calc(-1 * var(--row-gap));
+  }
+  .about-label + .history-list > li:first-child > .history-row {
+    padding-top: 24px;
+  }
+
+  /* 줄 하나: 꼬리표 | 기간 | 이름 · 설명. 그래프 조각은 줄 상자 밖으로 길게 그려지고 이 상자가 위아래에서 자른다(가로는 자르지 않는다 — 초점 테두리) */
+  .history-row {
+    position: relative;
+    overflow-y: clip;
+    display: grid;
+    grid-template-columns: 3.4em 8.6em minmax(0, 1fr);
+    gap: 4px 16px;
+    align-items: baseline;
+    padding: 0 0 var(--row-gap) var(--rail-w);
+    font-size: 17px;
+    --dot: var(--ink);
+    --kind-bg: color-mix(in srgb, var(--ink) 14%, transparent);
+  }
+  .history-row--personal {
+    --dot: var(--kind-personal);
+    --kind-bg: color-mix(in srgb, var(--kind-personal) 30%, transparent);
+  }
+  .history-row--edu {
+    --dot: var(--kind-edu);
+    --kind-bg: color-mix(in srgb, var(--kind-edu) 30%, transparent);
+  }
+  .history-row--cert {
+    --dot: var(--kind-cert);
+    --kind-bg: color-mix(in srgb, var(--kind-cert) 30%, transparent);
+  }
+  .history-meta {
+    display: contents;
+  }
+  /* 종류 꼬리표: 글자는 글자색 그대로, 바탕에만 종류의 색을 옅게 깐다 */
+  .history-kind {
+    grid-column: 1;
+    grid-row: 1;
+    justify-self: start;
+    padding: 1px 9px;
+    border-radius: 999px;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.5;
+    white-space: nowrap;
+    color: var(--ink);
+    background: var(--kind-bg);
+  }
+  .history-when {
+    grid-column: 2;
+    grid-row: 1;
+    font-size: 15px;
+    color: var(--ink-3);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  /* 이름의 크기는 열네 줄이 모두 같다 */
+  .history-name {
+    grid-column: 3;
+    grid-row: 1;
+    margin: 0;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    line-height: 1.35;
+    color: var(--ink);
+  }
+  .history-desc {
+    grid-column: 3;
+    grid-row: 2;
+    margin: 0;
+    max-width: 40em;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--ink-2);
+    text-wrap: pretty;
+  }
+  .history-desc__end {
+    white-space: nowrap;
+  }
+  .history-more {
+    margin-left: 8px;
+    padding-block: 13px;
+    color: var(--ink-2);
+    text-decoration: underline;
+    text-decoration-color: var(--line);
+    text-underline-offset: 4px;
+    transition: color 150ms;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .history-more:hover {
+      color: var(--ink);
+    }
+  }
+
+  /* 그래프 조각(HistoryRail): 이름의 정적 위치(첫 줄 위)에 붙고 반 줄 아래로 내려 점이 첫 줄 가운데에 선다. 가로는 줄 상자의 왼쪽 끝 기준 */
+  .history-rail {
+    position: absolute;
+    left: 0;
+    width: var(--rail-w);
+    height: 0;
+    margin-top: calc(1.35em / 2);
+    pointer-events: none;
+  }
+  .history-rail__line {
+    position: absolute;
+    left: calc(var(--x) - 0.625px);
+    width: 1.25px;
+    background: var(--rail-ink);
+  }
+  .history-rail__line[data-from='top'] {
+    top: -4000px;
+  }
+  .history-rail__line[data-from='dot'] {
+    top: 0;
+  }
+  .history-rail__line[data-from='bend'] {
+    top: var(--bend);
+  }
+  .history-rail__line[data-to='bottom'] {
+    bottom: -4000px;
+  }
+  .history-rail__line[data-to='dot'] {
+    bottom: 0;
+  }
+  .history-rail__line[data-to='bend'] {
+    bottom: calc(-1 * var(--bend));
+  }
+  .history-rail__fade {
+    position: absolute;
+    left: calc(var(--x) - 0.625px);
+    width: 1.25px;
+    height: var(--tail);
+  }
+  .history-rail__fade[data-dir='up'] {
+    top: calc(-1 * var(--tail));
+    background: linear-gradient(to top, var(--rail-ink), transparent);
+  }
+  .history-rail__fade[data-dir='down'][data-at='dot'] {
+    top: 0;
+  }
+  .history-rail__fade[data-dir='down'][data-at='bend'] {
+    top: var(--bend);
+  }
+  .history-rail__fade[data-dir='down'] {
+    background: linear-gradient(to bottom, var(--rail-ink), transparent);
+  }
+  .history-rail__bend {
+    position: absolute;
+    top: 0;
+    left: var(--a);
+    width: calc(var(--b) - var(--a));
+    height: var(--bend);
+    overflow: visible;
+    fill: none;
+    stroke: var(--rail-ink);
+    stroke-width: 1.25px;
+  }
+  .history-rail__bend path {
+    vector-effect: non-scaling-stroke;
+  }
+  /* 점: 열네 줄 모두 같은 크기의 둥근 점. 둘레 2.5px는 바탕색으로 비워 선과 떨어뜨린다 */
+  .history-rail__dot {
+    position: absolute;
+    top: -5px;
+    left: calc(var(--x) - 5px);
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--dot);
+    box-shadow: 0 0 0 2.5px var(--bg);
+  }
+
+  @media (max-width: 860px) {
+    .about-band {
+      grid-template-columns: 72px minmax(0, 1fr);
+      grid-template-rows: 1fr auto auto 1fr auto;
+      grid-template-areas:
+        'photo .'
+        'photo name'
+        'photo links'
+        'photo .'
+        'bio bio';
+      column-gap: 20px;
+    }
+    .about-name {
+      font-size: 22px;
+    }
+    .about-links {
+      margin-top: 10px;
+      gap: 8px 24px;
+    }
+    .about-bio {
+      margin-top: 16px;
+    }
+    .history-list {
+      --lane-0: 5px;
+      --lane-1: 23px;
+      --lane-2: 41px;
+      --rail-w: 58px;
+    }
+    /* 좁은 화면: 꼬리표와 기간이 이름 위 한 줄로 올라간다 */
+    .history-row {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .history-meta {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .history-meta,
+    .history-name,
+    .history-desc {
+      grid-column: 1;
+      grid-row: auto;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .about-link,
+    .history-more {
+      transition: none;
+    }
   }
 }
 
@@ -1253,9 +1540,9 @@
   .btn:focus-visible,
   .home-more:focus-visible,
   .log-row:focus-visible,
-  .email-copy__address:focus-visible,
   .work-link:focus-visible,
-  .about-channels a:focus-visible,
+  .about-link:focus-visible,
+  .history-more:focus-visible,
   .posts-error__retry:focus-visible {
     outline: 2px solid var(--ink);
     outline-offset: 3px;
@@ -1268,16 +1555,16 @@
     border-radius: 24px;
   }
   .home-more:focus-visible,
-  .email-copy__address:focus-visible,
   .work-link:focus-visible,
-  .about-channels a:focus-visible {
+  .about-link:focus-visible,
+  .history-more:focus-visible {
     border-radius: 6px;
   }
 
   /* 글 링크는 줄 높이(≈26px)가 누르는 자리라 좁은 화면에서 44px에 못 미친다 — 보이는 크기는 두고 누르는 자리만 넓힌다 */
   .home-more,
   .work-link,
-  .about-channels a {
+  .about-link {
     display: inline-block;
     padding-block: 10px;
     margin-block: -10px;
