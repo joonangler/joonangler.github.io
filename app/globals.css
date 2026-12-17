@@ -1358,7 +1358,7 @@
   }
   .history-more {
     margin-left: 8px;
-    padding-block: 13px;
+    padding-block: 14px; /* 글 사이의 낱말 링크라 보이는 크기는 두고 누르는 자리만 44px 넘게(WebKit은 글자 상자가 더 낮다) */
     color: var(--ink-2);
     text-decoration: underline;
     text-decoration-color: var(--line);
