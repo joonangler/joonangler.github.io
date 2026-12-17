@@ -59,7 +59,8 @@ test('without reduced motion the work case band canvas moves', async ({ page }) 
   expect(a.equals(await page.locator('canvas').first().screenshot())).toBe(false)
 })
 
-// 위 모션 줄이기 시험(작업 사례)의 짝 — 아직 안 본 제목은 닫힌 clip-path로 기다린다. 소개는 스크롤 등장이 없어 작업 사례의 마지막 구역 제목으로 잰다
+// 위 모션 줄이기 시험(작업 사례)의 짝 — 아직 안 본 제목은 닫힌 clip-path로 기다린다. 작업 사례의 마지막 구역 제목은 어느 화면 크기에서도 첫 화면 밖이라 여기서 잰다
+// (소개의 「이력」 제목은 흔한 화면 크기에서 첫 화면에 걸려 열린 채로 나온다 — 소개의 닫힌 제목은 about.spec이 낮은 화면에서 잰다)
 test('without reduced motion an unseen work case title waits clipped', async ({ page }) => {
   await page.goto('/work/ondobeach/')
   const last = page.getByRole('heading', { level: 2, name: '주소', exact: true })

@@ -14,7 +14,7 @@ const ALT = '바다에서 낚은 오징어를 들고 있는 모습'
 // 이력 열네 줄(새 것이 위): [기간, 이름, 설명]. 설명이 없는 줄은 null. 확정 문안 표의 글자를 그대로 옮겨 적는다 —
 // 기간 한 글자 · 설명의 띄어쓰기 하나가 바뀌어도, 줄이 빠지거나 자리가 바뀌어도 실패한다
 const ROWS: [string, string, string | null][] = [
-  ['2026.10 – 지금', '개인 홈페이지', '기존 블로그에 작업과 소개를 더해 홈페이지로 개편하고 확장합니다.'],
+  ['2026.10 – 진행 중', '개인 홈페이지', '기존 블로그에 작업과 소개를 더해 홈페이지로 개편하고 확장합니다.'],
   ['2026.08', '바다 수온 지도 서비스 (온도비치)', '해수욕장과 해양 관측소의 수온 데이터를 모아 보여 주는 웹 서비스를 개발하고 배포했습니다.'],
   ['2025.10', '개인 블로그 제작', null],
   ['2024.06', '정보처리기사 취득', null],
@@ -58,10 +58,16 @@ describe('AboutSections — profile band and statement', () => {
   it('puts the mail word first, then every channel as a word link — no address text, no channel notes', () => {
     const { container } = draw()
     const links = container.querySelector('.about-links')!
-    // 스크립트 없는 판의 메일 링크와 스크립트 판의 단추가 모두 「이메일」 한 낱말이다
+    // 「이메일」은 메일 링크 하나다 — 누르면 메일 작성이 열린다. 제목 · 본문을 미리 채우지 않고 새 탭으로 열지 않는다. 단추는 없다
     const mailto = screen.getByRole('link', { name: '이메일' })
     expect(mailto.getAttribute('href')).toBe(`mailto:${MAIL}`)
-    expect(screen.getAllByRole('button', { name: '이메일 주소 복사' })).toHaveLength(1)
+    expect(mailto.textContent).toBe('이메일')
+    expect(mailto.hasAttribute('target')).toBe(false)
+    expect(container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(1)
+    expect(container.querySelectorAll('button, [role="status"]')).toHaveLength(0)
+    for (const gone of ['복사했습니다', '메일 주소를 복사했습니다', '이메일 주소 복사']) {
+      expect(container.innerHTML).not.toContain(gone)
+    }
     const github = screen.getByRole('link', { name: 'GitHub' })
     expect([github.getAttribute('href'), github.getAttribute('target'), github.getAttribute('rel')]).toEqual([
       'https://github.com/example',
@@ -77,7 +83,7 @@ describe('AboutSections — profile band and statement', () => {
   it('keeps the channels when there is no mail value, and drops the links row when there is nothing', () => {
     const { container, unmount } = draw([gh], '')
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
-    expect(screen.queryByRole('button', { name: '이메일 주소 복사' })).toBeNull()
+    expect(screen.queryByRole('link', { name: '이메일' })).toBeNull()
     expect(screen.getByRole('link', { name: 'GitHub' })).toBeTruthy()
     unmount()
     const empty = draw([], '')
@@ -85,11 +91,12 @@ describe('AboutSections — profile band and statement', () => {
     expect(empty.container.querySelector('.about-name')).not.toBeNull() // 띠는 남는다 — 0개로 통과하지 않게
   })
 
-  // 모두 첫 화면에서 이어지는 내용이다 — 숨김이 하이드레이션까지 글자를 잘라 두지 않게
-  it('puts no scroll reveal on the page', () => {
+  // 프로필 띠와 문장은 쪽이 열릴 때의 CSS 애니메이션이라 스크롤 등장 클래스를 달지 않는다(하이드레이션을 기다리지 않는다)
+  it('puts no scroll reveal on the band and the statement', () => {
     const { container } = draw()
-    expect(container.querySelector('.about-history')).not.toBeNull()
-    expect(container.querySelectorAll('.reveal, .rise-in')).toHaveLength(0)
+    expect(container.querySelector('.about-band')).not.toBeNull()
+    expect(container.querySelectorAll('.about-band .reveal, .about-band .rise-in, .about-statement.reveal, .about-statement.rise-in, .about-statement .rise-in')).toHaveLength(0)
+    expect(container.querySelectorAll('.about-history .rise-in').length).toBeGreaterThan(0) // 양성 대조: 이력에는 걸려 있다
   })
 })
 
@@ -144,6 +151,28 @@ describe('AboutSections — history', () => {
     expect(screen.getAllByRole('link', { name: /작업/ })).toHaveLength(2)
   })
 
+  // 스크롤 등장: 제목은 가림(.reveal), 줄은 글자만 떠오른다(.rise-in) — 그래프 조각은 등장 클래스 밖이라 줄 사이의 선이 끊기지 않는다
+  it('reveals the title by its clip and lifts only the words of each row, never the rail', () => {
+    const { container } = draw()
+    const title = container.querySelector('#about-history-title')!
+    expect(title.tagName).toBe('H2')
+    // 이력은 첫 화면에 걸린다 — 서버 HTML은 제목 · 줄 · 글자 모두 열린 채(is-in)로 내고, 마운트 뒤 아직 안 본 것만 닫는다(RevealGroup)
+    expect([...title.classList]).toEqual(['about-label', 'reveal', 'is-in'])
+    expect(container.querySelectorAll('.about-history .rise-in:not(.is-in), .about-history .reveal:not(.is-in)')).toHaveLength(0)
+    expect(container.querySelector('.about-history')!.getAttribute('aria-labelledby')).toBe('about-history-title')
+    const rows = [...container.querySelectorAll('.history-row')]
+    expect(rows).toHaveLength(14)
+    rows.forEach((row, i) => {
+      const parts = [...row.querySelectorAll('.rise-in')].map((el) => el.classList[0])
+      const want = [i < 6 ? 'history-kind' : null, 'history-when', 'history-name__text', ROWS[i][2] === null ? null : 'history-desc'].filter(Boolean)
+      expect(parts, NAMES[i]).toEqual(want)
+      expect(row.classList.contains('rise-in')).toBe(false)
+      expect(row.querySelector('.history-rail')!.closest('.rise-in')).toBeNull()
+      expect(row.querySelector('.history-rail .rise-in')).toBeNull()
+      expect(row.querySelector('.history-name__text')!.textContent).toBe(NAMES[i])
+    })
+  })
+
   it('draws one decorative rail per row, hidden from assistive technology, with one dot each', () => {
     const { container } = draw()
     const rails = [...container.querySelectorAll('.history-rail')]
@@ -156,20 +185,20 @@ describe('AboutSections — history', () => {
 })
 
 describe('about page', () => {
-  // 메일 값은 환경값에서 읽는다 — 값이 있으면 메일 링크 하나와 단추 하나, 없으면 둘 다 없다
+  // 메일 값은 환경값에서 읽는다 — 값이 있으면 메일 링크 하나(단추 없음), 없으면 없다
   it('draws the mail word once when the mail value is set', () => {
     vi.stubEnv('NEXT_PUBLIC_AUTHOR_EMAIL', MAIL)
     vi.stubEnv('NEXT_PUBLIC_GITHUB_URL', 'https://github.com/example')
     const { container } = render(AboutPage())
     expect(container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(1)
-    expect(screen.getAllByRole('button', { name: '이메일 주소 복사' })).toHaveLength(1)
+    expect(container.querySelectorAll('button')).toHaveLength(0)
   })
   it('draws no mail word when the mail value is empty', () => {
     vi.stubEnv('NEXT_PUBLIC_AUTHOR_EMAIL', '')
     vi.stubEnv('NEXT_PUBLIC_GITHUB_URL', 'https://github.com/example')
     const { container } = render(AboutPage())
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
-    expect(screen.queryByRole('button', { name: '이메일 주소 복사' })).toBeNull()
+    expect(screen.queryByRole('link', { name: '이메일' })).toBeNull()
   })
   // 띠를 없앤 화면이다 — 제목은 화면에서 숨긴 h1로 남아 제목 구조를 지킨다. .page-clear는 블로그 정렬 시험이 위 여백을 읽는 래퍼다
   it('keeps the title as the one hidden h1 inside .page-clear and draws no band', () => {
