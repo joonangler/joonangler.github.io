@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test'
 const tabs = (page: import('@playwright/test').Page) => page.locator('#site-nav-tabs')
 
 test.describe('without javascript', () => {
-  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } })
 
   // 좁은 화면에서는 탭이 접혀 있고, 「메뉴」 단추(popovertarget)가 스크립트 없이 연다 — 열어서 닿는 것도 닿는 것이다.
   test('every ready tab is reachable on a narrow screen by opening the menu', async ({ page }) => {
@@ -17,7 +17,7 @@ test.describe('without javascript', () => {
 })
 
 test.describe('with javascript', () => {
-  test.use({ viewport: { width: 390, height: 844 } })
+  test.use({ viewport: { width: 320, height: 844 } })
 
   test('tabs are folded until the menu button is pressed, and open tabs are at least 44px tall', async ({ page }) => {
     await page.goto('/')

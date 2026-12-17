@@ -1,15 +1,17 @@
 import { test, expect, type Page, type Route } from '@playwright/test'
 import { BLOG_PAGES } from './helpers/blog-pages'
+import { NAV_FOLD_BELOW } from './helpers/nav'
 
 /**
- * 좁은 화면에서 내비의 탭 상자가 본문을 덮지 않는다 — 스크립트가 꺼져 있을 때와 화면 코드가 늦게 설 때.
+ * 접히는 폭(NAV_FOLD_BELOW 아래)에서 내비의 탭 상자가 본문을 덮지 않는다 — 스크립트가 꺼져 있을 때와 화면 코드가 늦게 설 때.
  * 접고 여는 일은 「메뉴」 단추의 popovertarget이 스크립트 없이 한다.
  * 운영 빌드(`npm run test:e2e:static`)에서도 도는 시험이다 — 개발 서버와 운영 정적 HTML이 같은 결과를 내야 한다.
  */
 
 const PATHS = [...new Set(['/', '/work/', '/work/ondobeach/', '/work/homepage/', '/about/', '/posts/', ...BLOG_PAGES])]
-const ALL_WIDTHS = [320, 390, 768, 1024, 1440]
-const NARROW_WIDTHS = [320, 390, 768] // 860px 아래
+const ALL_WIDTHS = [320, NAV_FOLD_BELOW - 1, NAV_FOLD_BELOW, 390, 768, 1024, 1440]
+const FOLDED_WIDTHS = [320, NAV_FOLD_BELOW - 1] // 한 줄이 안 되어 「메뉴」 뒤로 접히는 폭
+const OPEN_WIDTHS = [NAV_FOLD_BELOW, 390, 768, 860] // 한 줄 내비가 바로 보이는 좁은 폭
 const TABS = ['작업', '블로그', '소개']
 const GUARD_MS = 3000 // lib/js-guard.ts
 const BUNDLES = /\/_next\/static\/.*\.js(\?.*)?$/
@@ -73,8 +75,8 @@ test.describe('without javascript', () => {
     }
   }
 
-  test('390px: the menu button opens the tabs and all three are reachable', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
+  test('320px: the menu button opens the tabs and all three are reachable', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 })
     await page.goto('/')
     await expect(tabs(page)).toBeHidden()
     await expectThreeTabsAfterOpening(page)
@@ -84,7 +86,7 @@ test.describe('without javascript', () => {
 })
 
 test.describe('menu button and tab box, without javascript', () => {
-  test.use({ javaScriptEnabled: false, viewport: { width: 390, height: 844 } })
+  test.use({ javaScriptEnabled: false, viewport: { width: 320, height: 844 } })
 
   test('keyboard: Enter opens, Tab reaches the first tab, Escape closes and returns focus to the button', async ({ page, browserName }) => {
     await page.goto('/')
@@ -142,7 +144,7 @@ test.describe('late hydration (bundles held past the guard)', () => {
     expect(await page.evaluate(() => (window as unknown as { __hydrated?: boolean }).__hydrated)).toBeFalsy()
   }
 
-  for (const width of NARROW_WIDTHS) {
+  for (const width of FOLDED_WIDTHS) {
     for (const path of PATHS) {
       test(`${width}px ${path}: after the guard fired the first visible content is not covered by any nav box`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 })
@@ -155,8 +157,8 @@ test.describe('late hydration (bundles held past the guard)', () => {
     }
   }
 
-  test('390px: folded, opens by the button, and still works the same once the code arrives', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
+  test('320px: folded, opens by the button, and still works the same once the code arrives', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 })
     const release = await holdBundles(page)
     await page.goto('/', { waitUntil: 'domcontentloaded' })
     await waitUntilGuardFired(page)
@@ -193,7 +195,7 @@ test.describe('browser that does not know popover', () => {
       await route.fulfill({ response: res, body: css.replaceAll(':popover-open', ':no-such-pseudo-class') })
     })
 
-  for (const width of NARROW_WIDTHS) {
+  for (const width of FOLDED_WIDTHS) {
     for (const path of PATHS) {
       test(`${width}px ${path}: the nav sits in the flow and the first visible content is not covered`, async ({ page }) => {
         await page.setViewportSize({ width, height: 800 })
@@ -204,8 +206,23 @@ test.describe('browser that does not know popover', () => {
     }
   }
 
-  test('390px: all three tabs show without any button, pushing the content down instead of floating over it', async ({ page }) => {
-    await page.setViewportSize({ width: 390, height: 844 })
+  // 한 줄이 들어가는 폭부터는 popover를 모르는 브라우저도 넓은 화면과 같은 떠 있는 한 줄 내비를 받는다 — 「메뉴」 단추 없이 탭 셋이 바로 보이고 본문을 덮지 않는다.
+  for (const width of OPEN_WIDTHS) {
+    for (const path of ['/', '/work/', '/about/', '/posts/']) {
+      test(`${width}px ${path}: the one-row nav floats with all three tabs showing and covers nothing`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 800 })
+        await withoutPopoverSupport(page)
+        await page.goto(path)
+        await expect(menuButton(page)).toBeHidden()
+        for (const name of TABS) await expect(tabs(page).getByRole('link', { name, exact: true })).toBeVisible()
+        expect(await page.locator('.site-nav').evaluate((el) => getComputedStyle(el).position)).toBe('fixed')
+        await expectNoOverlap(page)
+      })
+    }
+  }
+
+  test('320px: all three tabs show without any button, pushing the content down instead of floating over it', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 })
     await withoutPopoverSupport(page)
     await page.goto('/about/')
     await expect(menuButton(page)).toBeHidden() // 눌러도 아무 일이 없는 단추는 보이지 않는다
@@ -221,7 +238,7 @@ test.describe('browser that does not know popover', () => {
 })
 
 test.describe('with javascript', () => {
-  test.use({ viewport: { width: 390, height: 844 } })
+  test.use({ viewport: { width: 320, height: 844 } })
 
   // 처음 그릴 때 탭이 펼쳐졌다 접히는 깜빡임: 문서가 시작될 때부터 매 프레임 탭 상자의 크기를 잰다.
   test('the tab box is never painted open on the first load', async ({ page }) => {

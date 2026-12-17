@@ -61,6 +61,7 @@ test.describe('Responsive Design', () => {
   test('should have working mobile menu', async ({ browser }) => {
     const context = await browser.newContext({
       ...devices['iPhone 12'],
+      viewport: { width: 320, height: 568 }, // 탭이 「메뉴」 뒤에 접히는 폭 — iPhone 12의 390은 이제 한 줄이다(nav-fold.spec)
     })
     const page = await context.newPage()
 
@@ -72,7 +73,7 @@ test.describe('Responsive Design', () => {
     const menuButton = nav.getByRole('button', { name: '메뉴' })
     const tabs = nav.locator('#site-nav-tabs')
 
-    // 좁은 화면(860px 아래)에서는 탭이 접혀 있고 「메뉴」 단추가 보인다
+    // 접히는 폭(345px 아래)에서는 탭이 접혀 있고 「메뉴」 단추가 보인다
     await expect(nav).toBeVisible()
     await expect(menuButton).toBeVisible()
     await expect(menuButton).toHaveAttribute('aria-expanded', 'false')

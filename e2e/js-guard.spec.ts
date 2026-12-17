@@ -38,6 +38,7 @@ test.describe('js guard — bundles blocked', () => {
 
   // 탭은 접혀 있고 「메뉴」 단추가 스크립트 없이 연다(접힘이 js 클래스에 기대지 않는다) — 열어서 닿는 것도 닿는 것이다.
   test('all ready tabs are reachable on a narrow screen by opening the menu', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 844 }) // 탭이 「메뉴」 뒤에 접히는 폭 — 390은 이제 한 줄이다
     await blockBundles(page)
     await page.goto('/')
     await page.waitForTimeout(WAIT_MS)

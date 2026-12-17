@@ -1,7 +1,10 @@
 import { expect, type Page } from '@playwright/test'
 
-/** globals.css의 좁은 화면 경계(`@media (max-width: 860px)`)와 같은 값 — 이 폭 이하에서만 탭이 「메뉴」 뒤에 접힌다. */
-const NARROW_MAX = 860
+/**
+ * 이 폭(px)부터는 탭 셋이 한 줄이고, 이보다 좁으면 「메뉴」 뒤에 접힌다. globals.css의 접힘 경계(`@media (max-width: 344px)`)와
+ * components/site/SiteNav.tsx의 같은 이름 값과 짝이다 — 셋을 함께 바꾼다.
+ */
+export const NAV_FOLD_BELOW = 345
 
 /**
  * 사이트 내비의 탭이 보이는 상태로 만든다. **폭으로 가른다** — 「메뉴 단추가 보이는가」로 가르면
@@ -10,7 +13,7 @@ const NARROW_MAX = 860
  * - 넓은 폭: 「메뉴」 단추가 숨어 있다고 단정한다(탭은 처음부터 한 줄이다).
  */
 export async function openNavTabs(page: Page): Promise<void> {
-  const narrow = await page.evaluate((max) => matchMedia(`(max-width: ${max}px)`).matches, NARROW_MAX)
+  const narrow = await page.evaluate((below) => matchMedia(`(max-width: ${below - 1}px)`).matches, NAV_FOLD_BELOW)
   const menu = page.getByRole('navigation', { name: '사이트' }).getByRole('button', { name: '메뉴' })
   if (!narrow) {
     await expect(menu).toBeHidden()

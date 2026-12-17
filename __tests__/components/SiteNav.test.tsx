@@ -5,7 +5,7 @@ import { SiteNav } from '@/components/site/SiteNav'
 
 vi.mock('next/navigation', () => ({ usePathname: () => '/posts/hello/' }))
 
-// jsdom에는 matchMedia가 없다 — 넓은 화면 경계((min-width: 861px)) 쪽 변화를 손으로 쏠 수 있게 스텁한다.
+// jsdom에는 matchMedia가 없다 — 한 줄 내비가 되는 폭 경계((min-width: 345px), globals.css의 접힘 경계 max-width: 344px의 윗폭) 쪽 변화를 손으로 쏠 수 있게 스텁한다.
 let wideNow = false
 let onWideChange: (() => void) | undefined
 beforeEach(() => {
@@ -13,7 +13,7 @@ beforeEach(() => {
   onWideChange = undefined
   vi.stubGlobal('matchMedia', (query: string) => ({
     get matches() {
-      return query === '(min-width: 861px)' && wideNow
+      return query === '(min-width: 345px)' && wideNow
     },
     addEventListener: (_: string, fn: () => void) => {
       onWideChange = fn
@@ -77,13 +77,13 @@ describe('SiteNav', () => {
     fireEvent.click(screen.getByRole('link', { name: '작업', hidden: true }))
     expect(hide).not.toHaveBeenCalled()
   })
-  it('closes an open panel when the screen grows past the narrow layout, not otherwise', () => {
+  it('closes an open panel when the screen grows past the folded layout, not otherwise', () => {
     const { container } = render(<SiteNav />)
     const panel = container.querySelector<HTMLElement>('#site-nav-tabs')!
     const hide = vi.fn()
     panel.hidePopover = hide
     vi.spyOn(panel, 'matches').mockReturnValue(true) // 열려 있다
-    wideNow = false // 좁은 화면 안에서의 변화는 건드리지 않는다
+    wideNow = false // 접힌 화면 안에서의 변화는 건드리지 않는다
     onWideChange!()
     expect(hide).not.toHaveBeenCalled()
     wideNow = true
