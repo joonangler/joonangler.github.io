@@ -506,12 +506,13 @@
       content: '';
       position: absolute;
     }
-    /* 탭은 보이는 높이 40px에 위아래 3px씩(46px), 이름 링크는 글줄 높이 24px에 위아래 11px씩(46px). 44px에 1px 여유를 둔다(WebKit은 소수 올림이 모자랄 수 있다) */
+    /* 링크 가운데를 기준으로 높이가 적어도 46px(44px에 1px 여유 — WebKit은 소수 올림이 모자랄 수 있다)이 되게 넓힌다.
+       탭(40px)은 위아래 3px씩, 이름 링크(글줄 24px)는 11px씩 늘고, 글자를 키워 링크가 이미 46px 가까이 되면 더 늘지 않아 내비 상자 밖으로 나가지 않는다 */
+    .site-nav__name::after,
     .site-nav__tab::after {
-      inset: -3px 0;
-    }
-    .site-nav__name::after {
-      inset: -11px 0;
+      inset: 50% 0 auto;
+      height: max(100%, 46px);
+      translate: 0 -50%;
     }
   }
 
