@@ -31,7 +31,7 @@ test.describe('hover lift on a fine pointer', () => {
     await page.goto('/')
     const matches = await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)
     expect(matches).toBe(true)
-    // 좁은 화면(860px 이하)에서는 탭이 「메뉴」 뒤에 접혀 있다(설계 §4) — 마우스로도 폭으로 갈라 먼저 펼친다.
+    // 접히는 폭(345px 아래)에서는 탭이 「메뉴」 뒤에 접혀 있다 — 마우스로도 폭으로 갈라 먼저 펼친다.
     await openNavTabs(page)
     const before = await tabBackground(page)
     await page.locator('.site-nav__tab:not([aria-current])').first().hover()

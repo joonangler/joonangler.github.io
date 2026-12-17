@@ -15,7 +15,13 @@ function isOpen(el: HTMLElement | null): boolean {
 }
 
 /**
- * 떠 있는 내비. 860px 아래에서는 「메뉴」 단추로 탭 상자를 연다.
+ * 이 폭(px)부터는 이름과 탭 셋이 한 줄에 들어가 접지 않는다. globals.css의 내비 접힘 경계(max-width: 이 값 − 1)와 같은 값이다.
+ * e2e/helpers/nav.ts의 같은 이름 값과도 짝이다 — 셋을 함께 바꾼다.
+ */
+const NAV_FOLD_BELOW = 345
+
+/**
+ * 떠 있는 내비. 한 줄에 들어가지 않는 좁은 화면(NAV_FOLD_BELOW 아래)에서는 「메뉴」 단추로 탭 상자를 연다.
  * 여닫기는 단추의 popovertarget이 스크립트 없이 한다 — 스크립트가 꺼져 있거나 화면 코드가 늦게 서도 탭이 본문을 덮지 않는다.
  * 이 컴포넌트가 하는 일은 셋뿐이다: 펼침 상태(aria-expanded)를 맞추고, 탭을 눌러 옮겨 가면 상자를 닫고(내비는 화면을 옮겨도 남는다),
  * 폭이 넓어져 늘 펼친 한 줄이 되면 열려 있던 상자를 닫는다.
@@ -33,9 +39,9 @@ export function SiteNav() {
   }, [])
 
   // 좁은 화면에서 열어 둔 채 폭이 넓어지면(가로 전환) 열린 popover는 최상층에 떠 뷰포트 모서리에 남는다 — 닫는다.
-  // 861px은 globals.css의 좁은 화면 경계(max-width: 860px)와 같은 값이다.
+  // 경계는 globals.css의 접힘 경계(max-width: NAV_FOLD_BELOW − 1)의 바로 윗폭이다.
   useEffect(() => {
-    const wide = window.matchMedia('(min-width: 861px)')
+    const wide = window.matchMedia(`(min-width: ${NAV_FOLD_BELOW}px)`)
     const onChange = () => {
       if (wide.matches && isOpen(panel.current)) panel.current?.hidePopover()
     }

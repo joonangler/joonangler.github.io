@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test'
 
-// 탭 셋(작업·블로그·소개). 넓은 화면(861px 이상)에서는 한 줄, 좁은 화면에서는 「메뉴」로 펼친다(설계 §4).
+// 탭 셋(작업·블로그·소개). 넓은 화면(861px 이상)에서는 한 줄이다. 한 줄이 들어가는 345px부터는 좁은 폭도 같고, 그보다 좁은 화면만 「메뉴」로 펼친다(nav-fold.spec).
 for (const w of [861, 1024, 1440]) {
   test(`${w}px: the three tabs stand on one row inside the screen`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 800 })
