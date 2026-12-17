@@ -21,7 +21,7 @@ test('the about page links a real address behind the word 이메일, and the wor
   expect(PLACEHOLDER.test(address), 'the link address is not a placeholder').toBe(false)
   expect((await page.locator('main').innerText()).includes(address), 'the address is not shown as text').toBe(false)
 
-  const word = page.getByRole('button', { name: '이메일' })
+  const word = page.getByRole('button', { name: '이메일 주소 복사', exact: true })
   await expect(word).toHaveCount(1)
   await word.click()
   await expect(page.locator('main .about-links [role="status"]')).toHaveText('메일 주소를 복사했습니다')

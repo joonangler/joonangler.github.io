@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { renderToString } from 'react-dom/server'
 import { EmailWord } from '@/components/about/EmailWord'
 
 const ADDRESS = 'someone@example.com'
@@ -16,6 +17,24 @@ describe('EmailWord', () => {
     expect(screen.getByRole('link', { name: '이메일' }).getAttribute('href')).toBe(`mailto:${ADDRESS}`)
     expect(screen.getByRole('button').textContent).toBe('이메일')
     expect(container.textContent).not.toContain(ADDRESS)
+  })
+
+  // 보이는 글자는 「이메일」, 접근 이름은 그 글자로 시작하는 「이메일 주소 복사」 — 누르면 복사라는 것을 미리 알린다
+  it('names the button 이메일 주소 복사 while it shows the word 이메일', () => {
+    render(<EmailWord email={ADDRESS} />)
+    const button = screen.getByRole('button', { name: '이메일 주소 복사' })
+    expect(button.textContent).toBe('이메일')
+    expect(screen.getByRole('link', { name: '이메일' })).toBeTruthy() // 메일 링크 쪽은 이름을 바꾸지 않는다
+  })
+
+  // 서버 HTML(하이드레이션 전)에는 표시가 없어 CSS가 메일 링크를 남기고, 마운트 뒤에야 단추로 바꾼다
+  it('marks the link and the button ready only after hydration', () => {
+    const html = renderToString(<EmailWord email={ADDRESS} />)
+    expect(html).toContain('email-word__button')
+    expect(html).not.toContain('data-ready')
+    render(<EmailWord email={ADDRESS} />)
+    expect(screen.getByRole('button').hasAttribute('data-ready')).toBe(true)
+    expect(screen.getByRole('link').hasAttribute('data-ready')).toBe(true)
   })
 
   it('copies the address, says so in the word and to assistive technology, then turns back', async () => {

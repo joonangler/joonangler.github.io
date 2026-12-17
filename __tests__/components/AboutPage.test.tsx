@@ -11,23 +11,25 @@ const BIO = '바다 루어 낚시를 즐기며, 소프트웨어 엔지니어링 
 const STATEMENT =
   '안정적인 시스템과 높은 품질의 소프트웨어를 지향하며, 그것이 비즈니스와 사용자에게 가치를 전달하고 실제로 쓰이게 하는 일에 집중합니다. 그리고 기술과 제품 사이에서 고민하고 배운 것들을 기록합니다.'
 const ALT = '바다에서 낚은 오징어를 들고 있는 모습'
-// 이력 열네 줄의 이름(새 것이 위). 줄 수와 순서를 함께 본다 — 한 줄이 빠지거나 자리가 바뀌면 실패한다
-const NAMES = [
-  '개인 홈페이지',
-  '바다 수온 지도 서비스 (온도비치)',
-  '개인 블로그 제작',
-  '정보처리기사 취득',
-  '백엔드 개발 과정 수료',
-  '소프트웨어 개발사',
-  '뷰티 기기 연동 앱',
-  '유통 상품 정보 시연 앱',
-  '유소년 체력 관리 앱',
-  '유동 인구 분석 서비스 웹',
-  '제품 매뉴얼 관리 웹',
-  '가상 피팅 시연 앱',
-  '암호화폐 지갑 앱',
-  '커피 전문점 매장 · 주문 관리 앱',
+// 이력 열네 줄(새 것이 위): [기간, 이름, 설명]. 설명이 없는 줄은 null. 확정 문안 표의 글자를 그대로 옮겨 적는다 —
+// 기간 한 글자 · 설명의 띄어쓰기 하나가 바뀌어도, 줄이 빠지거나 자리가 바뀌어도 실패한다
+const ROWS: [string, string, string | null][] = [
+  ['2026.10 – 지금', '개인 홈페이지', '기존 블로그에 작업과 소개를 더해 홈페이지로 개편하고 확장합니다.'],
+  ['2026.08', '바다 수온 지도 서비스 (온도비치)', '해수욕장과 해양 관측소의 수온 데이터를 모아 보여 주는 웹 서비스를 개발하고 배포했습니다.'],
+  ['2025.10', '개인 블로그 제작', null],
+  ['2024.06', '정보처리기사 취득', null],
+  ['2023.12 – 2024.06', '백엔드 개발 과정 수료', '한화시스템 BEYOND SW 캠프에서 Java · Spring과 배포 자동화를 배웠습니다.'],
+  ['2018.10 – 2023.04', '소프트웨어 개발사', '안드로이드 앱과 웹 프론트를 개발했습니다. 여러 프로젝트에서 정적 분석의 중대한 결함을 0건으로 줄이고, 모바일 접근성 품질인증을 받는 데 기여했습니다.'],
+  ['2021.01 – 2023.02', '뷰티 기기 연동 앱', '피부 관리 기기의 사용 일정과 이력을 관리하는 앱에서 기기 통신(MQTT)과 회원 연동을 구현했습니다.'],
+  ['2020.10 – 2020.11', '유통 상품 정보 시연 앱', 'QR 코드를 읽어 상품 정보를 불러오는 기능을 구현했습니다.'],
+  ['2020.08 – 2020.09', '유소년 체력 관리 앱', '체력 측정 기록과 운동 처방을 관리하는 MVP 앱을 만들었습니다.'],
+  ['2020.02 – 2020.07', '유동 인구 분석 서비스 웹', '지역별 활동 인원을 지도 위에 겹쳐 보여 주는 화면을 구현했습니다.'],
+  ['2020.02 – 2020.03', '제품 매뉴얼 관리 웹', '사내 제품 매뉴얼을 등록하고 조회하는 화면을 구현했습니다.'],
+  ['2019.11 – 2019.12', '가상 피팅 시연 앱', '3D 아바타에 옷을 입혀 보는 시연 앱에서 카메라 얼굴 인식을 구현했습니다.'],
+  ['2019.05 – 2020.03', '암호화폐 지갑 앱', '소셜 로그인, 푸시 알림, 앱 설정 기능을 구현했습니다.'],
+  ['2018.11 – 2019.03', '커피 전문점 매장 · 주문 관리 앱', '매장 관리자가 메뉴와 옵션을 관리하는 기능을 구현했습니다.'],
 ]
+const NAMES = ROWS.map(([, name]) => name)
 
 const gh: Channel = { id: 'github', name: 'GitHub', href: 'https://github.com/example' }
 const MAIL = 'someone@example.com'
@@ -59,7 +61,7 @@ describe('AboutSections — profile band and statement', () => {
     // 스크립트 없는 판의 메일 링크와 스크립트 판의 단추가 모두 「이메일」 한 낱말이다
     const mailto = screen.getByRole('link', { name: '이메일' })
     expect(mailto.getAttribute('href')).toBe(`mailto:${MAIL}`)
-    expect(screen.getAllByRole('button', { name: '이메일' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: '이메일 주소 복사' })).toHaveLength(1)
     const github = screen.getByRole('link', { name: 'GitHub' })
     expect([github.getAttribute('href'), github.getAttribute('target'), github.getAttribute('rel')]).toEqual([
       'https://github.com/example',
@@ -75,7 +77,7 @@ describe('AboutSections — profile band and statement', () => {
   it('keeps the channels when there is no mail value, and drops the links row when there is nothing', () => {
     const { container, unmount } = draw([gh], '')
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
-    expect(screen.queryByRole('button', { name: '이메일' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '이메일 주소 복사' })).toBeNull()
     expect(screen.getByRole('link', { name: 'GitHub' })).toBeTruthy()
     unmount()
     const empty = draw([], '')
@@ -102,6 +104,18 @@ describe('AboutSections — history', () => {
     const nested = company.querySelector(':scope > ul')!
     expect(nested.getAttribute('role')).toBe('list')
     expect([...nested.querySelectorAll(':scope > li .history-name')].map((n) => n.textContent)).toEqual(NAMES.slice(6))
+  })
+
+  it('writes every period, name and description as the approved table', () => {
+    const { container } = draw()
+    const rows = [...container.querySelectorAll('.history-row')].map((r) => {
+      const desc = r.querySelector('.history-desc')
+      // 「작업 →」 링크는 설명 글자가 아니다 — 떼고 견준다(링크는 아래 시험이 본다)
+      const copy = desc?.cloneNode(true) as HTMLElement | undefined
+      copy?.querySelectorAll('.history-more').forEach((m) => m.remove())
+      return [r.querySelector('.history-when')!.textContent, r.querySelector('.history-name')!.textContent, copy ? copy.textContent!.trim() : null]
+    })
+    expect(rows).toEqual(ROWS)
   })
 
   it('tags only the six non-project rows, with plain labels', () => {
@@ -148,14 +162,14 @@ describe('about page', () => {
     vi.stubEnv('NEXT_PUBLIC_GITHUB_URL', 'https://github.com/example')
     const { container } = render(AboutPage())
     expect(container.querySelectorAll('a[href^="mailto:"]')).toHaveLength(1)
-    expect(screen.getAllByRole('button', { name: '이메일' })).toHaveLength(1)
+    expect(screen.getAllByRole('button', { name: '이메일 주소 복사' })).toHaveLength(1)
   })
   it('draws no mail word when the mail value is empty', () => {
     vi.stubEnv('NEXT_PUBLIC_AUTHOR_EMAIL', '')
     vi.stubEnv('NEXT_PUBLIC_GITHUB_URL', 'https://github.com/example')
     const { container } = render(AboutPage())
     expect(container.querySelector('a[href^="mailto:"]')).toBeNull()
-    expect(screen.queryByRole('button', { name: '이메일' })).toBeNull()
+    expect(screen.queryByRole('button', { name: '이메일 주소 복사' })).toBeNull()
   })
   // 띠를 없앤 화면이다 — 제목은 화면에서 숨긴 h1로 남아 제목 구조를 지킨다. .page-clear는 블로그 정렬 시험이 위 여백을 읽는 래퍼다
   it('keeps the title as the one hidden h1 inside .page-clear and draws no band', () => {

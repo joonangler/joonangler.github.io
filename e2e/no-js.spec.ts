@@ -65,13 +65,13 @@ test.describe('the mail word', () => {
       const link = page.locator('main').getByRole('link', { name: '이메일', exact: true })
       await expect(link).toBeVisible()
       expect(await link.getAttribute('href')).toMatch(/^mailto:/)
-      await expect(page.getByRole('button', { name: '이메일' })).toBeHidden()
+      await expect(page.getByRole('button', { name: '이메일 주소 복사', exact: true })).toBeHidden()
     })
   })
   test.describe('with javascript', () => {
     test('is the copy button and the mail link is not shown', async ({ page }) => {
       await page.goto('/about/')
-      await expect(page.getByRole('button', { name: '이메일' })).toBeVisible()
+      await expect(page.getByRole('button', { name: '이메일 주소 복사', exact: true })).toBeVisible()
       await expect(page.locator('main').getByRole('link', { name: '이메일', exact: true })).toBeHidden()
     })
   })
