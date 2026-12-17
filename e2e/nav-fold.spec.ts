@@ -57,6 +57,31 @@ async function measureRow(page: Page): Promise<Row> {
   })
 }
 
+/**
+ * 내비 상자 바로 위 · 아래(0.5 ~ 12px 바깥)를 각 링크의 가운데 세로선에서 0.5px씩 훑어, 그 점을 내비의 링크가 받는 수(leaks)를 센다.
+ * 누르는 자리 넓힘이 상자 밖으로 나가면 내비 바로 위 · 아래의 본문 누름을 가로챈다(링크의 ::after는 그 링크로 적중한다). inside는 양성 대조: 상자 안 같은 선은 링크가 받는다.
+ */
+async function navHitLeaks(page: Page): Promise<{ leaks: number; inside: number }> {
+  return page.evaluate(() => {
+    const navEl = document.querySelector('.site-nav')!
+    const box = navEl.getBoundingClientRect()
+    const links = [navEl.querySelector('.site-nav__name')!, ...navEl.querySelectorAll('.site-nav__tab')]
+    const hitsNav = (x: number, y: number) => !!document.elementFromPoint(x, y)?.closest('.site-nav a')
+    let leaks = 0
+    let inside = 0
+    for (const link of links) {
+      const r = link.getBoundingClientRect()
+      const x = r.left + r.width / 2
+      for (let d = 0.5; d <= 12; d += 0.5) {
+        if (box.top - d >= 0 && hitsNav(x, box.top - d)) leaks++
+        if (hitsNav(x, box.bottom + d)) leaks++
+      }
+      for (let y = box.top + 1; y < box.bottom - 1; y += 0.5) if (hitsNav(x, y)) inside++
+    }
+    return { leaks, inside }
+  })
+}
+
 /** 링크 위의 같은 가운데 세로선에서 위아래로 훑어 실제로 그 링크가 눌리는 높이를 잰다(보이는 상자가 아니라 누르는 자리). */
 async function pressableHeight(link: Locator): Promise<number> {
   return link.evaluate((el) => {
@@ -128,6 +153,7 @@ test.describe('content wider than the box', () => {
           const box = (await link.boundingBox())!
           expect(box.x).toBeGreaterThanOrEqual(0)
           expect(box.x + box.width).toBeLessThanOrEqual(width)
+          // 이 단정은 누르는 자리 넓힘(::after)의 증거가 아니다 — 글자를 키우면 넘친 글자 줄(약 45px) 자체가 44를 채운다. 넓힘은 아래 「pressable area」 시험이 지킨다.
           expect(await pressableHeight(link)).toBeGreaterThanOrEqual(44)
         }
         // 눌린다: 마지막 탭을 눌러 쪽이 옮겨 간다
@@ -144,6 +170,17 @@ test.describe('pressable area of the visible tabs and the name link', () => {
       await openHome(page, width, 'web')
       for (const name of TABS) expect(await pressableHeight(nav(page).getByRole('link', { name, exact: true })), name).toBeGreaterThanOrEqual(44)
       expect(await pressableHeight(nav(page).getByRole('link', { name: 'Joonangler' }))).toBeGreaterThanOrEqual(44)
+    })
+  }
+  // 글자를 키우면(휴대폰의 글자 크기 설정) 링크가 커지므로 넓힘이 내비 상자 밖으로 나가지 않아야 한다 — 고정 px 넓힘이면 상자 위 · 아래 5px쯤을 내비가 가로챈다.
+  for (const width of [360, 768]) {
+    test(`${width}px, text at 200%: the pressable area of the links does not reach outside the nav box`, async ({ page }) => {
+      await openHome(page, width, 'web')
+      expect((await navHitLeaks(page)).leaks, 'normal text').toBe(0)
+      await page.addStyleTag({ content: '.site-nav__name, .site-nav__tab { font-size: 30px !important; }' })
+      const { leaks, inside } = await navHitLeaks(page)
+      expect(inside).toBeGreaterThan(100) // 양성 대조: 훑는 선이 정말 내비 위를 지난다
+      expect(leaks).toBe(0)
     })
   }
   // 양성 대조: 누르는 자리가 무한정 넓지 않다 — 보이는 상자(40px) 위 7px 바깥은 눌리지 않는다(앞 단정이 늘 참인 것이 아니다).
