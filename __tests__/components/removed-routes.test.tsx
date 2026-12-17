@@ -17,7 +17,7 @@ const REMOVED = /^\/(services|contact)(\/|\?|#|$)/
 
 describe('no link goes to the removed screens', () => {
   it('on the home, about, work list, work case and footer', async () => {
-    // 메일 줄과 채널 줄이 다 그려지도록 값을 준다 — 값이 없으면 그 자리의 링크가 빠져 시험이 얕아진다
+    // 소개의 「이메일」과 채널 링크가 다 그려지도록 값을 준다 — 값이 없으면 그 자리의 링크가 빠져 시험이 얕아진다
     vi.stubEnv('NEXT_PUBLIC_AUTHOR_EMAIL', 'someone@example.com')
     vi.stubEnv('NEXT_PUBLIC_GITHUB_URL', 'https://github.com/example')
     const work = getWorkBySlug('one')!
