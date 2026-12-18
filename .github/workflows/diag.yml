@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        pkg: [none, fonts-noto-core]
+        pkg: [fonts-roboto]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -22,13 +22,26 @@ jobs:
       - name: Install candidate font package
         if: ${{ matrix.pkg != 'none' }}
         run: sudo apt-get install -y ${{ matrix.pkg }} && fc-cache -f
+      - name: Make Roboto the default sans (fontconfig alias)
+        run: |
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'XML'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <alias binding="same"><family>system-ui</family><prefer><family>Roboto</family></prefer></alias>
+            <alias binding="same"><family>sans-serif</family><prefer><family>Roboto</family></prefer></alias>
+            <alias binding="same"><family>sans</family><prefer><family>Roboto</family></prefer></alias>
+          </fontconfig>
+          XML
+          fc-cache -f
       - name: Which fonts the runner picks
         run: |
           for f in system-ui sans-serif sans; do echo "fc-match $f -> $(fc-match "$f")"; done
           echo "families: $(fc-list : family | sort -u | wc -l)"
           fc-list : family | sort -u | head -40
       - name: nav-fold spec (chromium)
-        run: npx playwright test --project=chromium e2e/zz-probe.spec.ts --reporter=list,json
+        run: npx playwright test --project=chromium e2e/zz-probe.spec.ts e2e/nav-fold.spec.ts --reporter=list,json
         env:
           PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/r.json
       - name: Summary
