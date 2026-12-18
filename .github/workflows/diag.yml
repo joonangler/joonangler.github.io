@@ -1,0 +1,61 @@
+name: Diag
+on:
+  pull_request:
+    branches: [release/homepage]
+jobs:
+  fonts:
+    name: fonts (${{ matrix.pkg }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        pkg: [none, fonts-roboto, fonts-noto-core, fonts-noto-cjk, fonts-liberation]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - name: Install candidate font package
+        if: ${{ matrix.pkg != 'none' }}
+        run: sudo apt-get install -y ${{ matrix.pkg }} && fc-cache -f
+      - name: Which fonts the runner picks
+        run: |
+          for f in system-ui sans-serif sans; do echo "fc-match $f -> $(fc-match "$f")"; done
+          echo "families: $(fc-list : family | sort -u | wc -l)"
+          fc-list : family | sort -u | head -40
+      - name: nav-fold spec (chromium)
+        run: npx playwright test --project=chromium e2e/nav-fold.spec.ts --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/r.json
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: node scripts/e2e-summary.mjs "$RUNNER_TEMP/r.json" "nav-fold (${{ matrix.pkg }})"
+  workers:
+    name: workers (${{ matrix.project }} w${{ matrix.workers }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        project: [chromium, webkit]
+        workers: [2, 3, 4]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - run: npx playwright install --with-deps ${{ matrix.project }}
+      - run: nproc && free -m | head -2
+      - name: e2e
+        run: npx playwright test --project=${{ matrix.project }} --workers=${{ matrix.workers }} --reporter=list,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/r.json
+      - name: Summary
+        if: ${{ !cancelled() }}
+        run: node scripts/e2e-summary.mjs "$RUNNER_TEMP/r.json" "e2e (${{ matrix.project }} w${{ matrix.workers }})"
