@@ -60,7 +60,7 @@ function SearchFallback() {
         <div className="[.js_&]:hidden">
           <p className="blog-head__lead">{SEARCH_PAGE.scriptHelp.text}</p>
           <p className="mt-4 flex gap-6 text-foreground">
-            <Link href="/tags/" className="underline decoration-ink-3 underline-offset-4">태그</Link>
+            <Link href="/tag/" className="underline decoration-ink-3 underline-offset-4">태그</Link>
             <Link href="/series/" className="underline decoration-ink-3 underline-offset-4">시리즈</Link>
           </p>
         </div>
