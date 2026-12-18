@@ -10,7 +10,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        cfg: [default, android-like, noto-cjk]
+        cfg: [android-nowqy, android-prefer-ko]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -19,23 +19,23 @@ jobs:
           cache: 'npm'
       - run: npm ci
       - run: npx playwright install --with-deps chromium webkit
-      - name: Install fonts for this config
-        if: ${{ matrix.cfg != 'default' }}
+      - name: Install fonts and fontconfig for this config
         run: |
-          if [ "${{ matrix.cfg }}" = "android-like" ]; then sudo apt-get install -y fonts-roboto fonts-noto-cjk; fi
-          if [ "${{ matrix.cfg }}" = "noto-cjk" ]; then sudo apt-get install -y fonts-noto-core fonts-noto-cjk; fi
-          fc-cache -f
-      - name: Roboto as default sans (android-like only)
-        if: ${{ matrix.cfg == 'android-like' }}
-        run: |
+          sudo apt-get install -y fonts-roboto fonts-noto-cjk
+          if [ "${{ matrix.cfg }}" = "android-nowqy" ]; then sudo apt-get remove -y fonts-wqy-zenhei; fi
           mkdir -p ~/.config/fontconfig
-          cat > ~/.config/fontconfig/fonts.conf <<'XML'
+          PREFER_KO=""
+          if [ "${{ matrix.cfg }}" = "android-prefer-ko" ]; then
+            PREFER_KO='<match><test name="lang" compare="contains"><string>ko</string></test><edit name="family" mode="prepend" binding="strong"><string>Noto Sans CJK KR</string></edit></match>'
+          fi
+          cat > ~/.config/fontconfig/fonts.conf <<XML
           <?xml version="1.0"?>
           <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
           <fontconfig>
             <alias binding="same"><family>system-ui</family><prefer><family>Roboto</family></prefer></alias>
             <alias binding="same"><family>sans-serif</family><prefer><family>Roboto</family></prefer></alias>
             <alias binding="same"><family>sans</family><prefer><family>Roboto</family></prefer></alias>
+            $PREFER_KO
           </fontconfig>
           XML
           fc-cache -f
