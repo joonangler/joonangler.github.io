@@ -87,8 +87,13 @@ jobs:
           </fontconfig>
           XML
           fc-cache -f
-          echo "system-ui -> $(fc-match system-ui)"
-          echo "sans:lang=ko -> $(fc-match 'sans:lang=ko')"
+          # 글꼴 설정이 안 먹으면 여기서 실패한다 — 안 그러면 이 단계는 초록인 채 한참 뒤 nav-fold의 대체 글꼴 시험이 rows 2로 빨개져 원인이 멀리 보인다.
+          system_ui=$(fc-match -f '%{family}' system-ui)
+          korean=$(fc-match -f '%{family}' 'sans:lang=ko')
+          echo "system-ui -> $system_ui"
+          echo "sans:lang=ko -> $korean"
+          case "$system_ui" in Roboto*) ;; *) echo "::error title=러너 글꼴::system-ui가 Roboto로 풀리지 않는다($system_ui) — 대체 글꼴 시험이 러너 기본 글꼴로 돈다"; exit 1 ;; esac
+          case "$korean" in *"Noto Sans CJK KR"*) ;; *) echo "::error title=러너 글꼴::한글이 Noto Sans CJK KR로 풀리지 않는다($korean) — 대체 글꼴 시험이 러너 기본 글꼴로 돈다"; exit 1 ;; esac
 
       # CI 환경에서는 playwright.config가 재시도 2 · 워커 1 · only 금지로 돈다.
       # 리포터: list는 실패 시험의 단언 메시지를 로그에, html은 아래 산출물에, json은 요약 단계가 읽는다.
