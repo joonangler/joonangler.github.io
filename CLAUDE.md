@@ -27,10 +27,13 @@ GitHub Flow: main에서 브랜치 → PR → CI 초록 → 병합. main 직접 �
 
 ## 병합 게이트
 
-병합 전 아래가 rc 0이어야 한다(CI `test` 잡이 같은 순서로 돈다):
+병합 전 아래가 rc 0이어야 한다(첫 줄은 CI `test` 잡이 같은 순서로 돈다. 둘째 줄은 PR을 푸시하고 체크가 다 끝난 뒤에 돌린다):
 
 ```
 npm ci && npm run lint && npm run type-check && npm run test:run && npm run build:production
+gh pr checks <PR번호>
 ```
 
-e2e는 `test` 잡과 별개 잡으로 돈다 — 같은 워크플로(`.github/workflows/test.yml`), 같은 트리거(main push, main · release/homepage 대상 PR). PR의 체크 목록에 `e2e (chromium)` · `e2e (webkit)` · `e2e (Mobile Safari)`(개발 서버, 프로젝트마다 한 잡)와 `e2e (production build)`(`npm run test:e2e:static`)가 있고, 하나라도 빨가면 병합하지 않는다. 재시도(CI는 2회) 끝에 통과한 시험은 실행 요약과 경고 주석에 이름이 남는다. firefox · Mobile Chrome은 CI에 없다. 로컬에서 같은 일을 하려면 `npx playwright test --project=<이름>`.
+`gh pr checks`는 체크가 **전부 초록일 때만** rc 0이다(하나라도 실패면 1, 진행 중이면 8). 체크에는 `test`와 별개 잡인 e2e 넷 — `e2e (chromium)` · `e2e (webkit)` · `e2e (Mobile Safari)`(개발 서버, 프로젝트마다 한 잡)와 `e2e (production build)`(`npm run test:e2e:static`) — 이 들어 있다. main 브랜치 보호의 필수 체크는 `test` 하나이고 release/homepage에는 보호가 없어 GitHub가 e2e 실패로는 병합을 막지 않는다 — 막는 것은 이 명령이다.
+
+재시도(CI는 2회) 끝에 통과한 시험은 실행 요약과 경고 주석에 이름이 남는다. firefox · Mobile Chrome은 CI에 없다. e2e 잡은 대체 글꼴 시험 때문에 러너의 시스템 글꼴을 안드로이드 조합(Roboto · Noto Sans CJK KR)으로 맞추고, 안 맞으면 그 글꼴 단계가 실패한다(워크플로 주석). 같은 일을 로컬에서 하려면 `npx playwright test --project=<이름>` — 재시도 0 · 기본 워커 · macOS 글꼴이라 CI와 같은 조건은 아니다.
