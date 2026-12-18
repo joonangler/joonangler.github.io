@@ -74,7 +74,6 @@ jobs:
       # webkit · Mobile Safari 잡도 리눅스 글꼴을 쓰므로 iOS 글꼴(SF · Apple SD Gothic Neo) 폭은 여기서 재지 못한다 — 그 폭은 로컬(macOS) 실행과 실기기 몫이다.
       - name: Use Android-like system fonts (Roboto + Noto Sans CJK KR)
         run: |
-          sudo apt-get install -y fonts-roboto fonts-noto-cjk
           mkdir -p ~/.config/fontconfig
           cat > ~/.config/fontconfig/fonts.conf <<'XML'
           <?xml version="1.0"?>
