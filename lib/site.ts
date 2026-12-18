@@ -16,7 +16,7 @@ export interface NavItem {
 export const NAV_ITEMS: readonly NavItem[] = [
   { id: 'work', label: '작업', href: '/work/', ready: true },
   { id: 'blog', label: '블로그', href: '/posts/', ready: true },
-  { id: 'about', label: '소개', href: '/about/', ready: true },
+  { id: 'about', label: '소개', href: '/about-me/', ready: true },
 ]
 
 const BLOG_PREFIXES = ['/posts', '/series', '/tags', '/search']
