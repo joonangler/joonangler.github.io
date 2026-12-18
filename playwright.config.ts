@@ -5,6 +5,10 @@ import { defineConfig, devices } from '@playwright/test'
  * Playwright E2E 테스트 설정
  * Next.js 블로그 프로젝트용
  */
+// 소수 폭 시험(e2e/nav-fold-fractional.spec.ts)은 chromium의 `--force-device-scale-factor` · `--window-size`로만 소수 폭을 만들 수 있다 —
+// 다른 프로젝트에서는 건너뜀으로 남기지 않고 아예 빼 둔다.
+const CHROMIUM_ONLY = '**/nav-fold-fractional.spec.ts'
+
 export default defineConfig({
   testDir: './e2e',
   fullyParallel: true,
@@ -26,18 +30,22 @@ export default defineConfig({
     },
     {
       name: 'firefox',
+      testIgnore: CHROMIUM_ONLY,
       use: { ...devices['Desktop Firefox'] },
     },
     {
       name: 'webkit',
+      testIgnore: CHROMIUM_ONLY,
       use: { ...devices['Desktop Safari'] },
     },
     {
       name: 'Mobile Chrome',
+      testIgnore: CHROMIUM_ONLY,
       use: { ...devices['Pixel 5'] },
     },
     {
       name: 'Mobile Safari',
+      testIgnore: CHROMIUM_ONLY,
       use: { ...devices['iPhone 12'] },
     },
   ],
