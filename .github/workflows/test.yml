@@ -34,3 +34,109 @@ jobs:
 
       - name: Build for production
         run: npm run build:production
+
+  # e2e는 test 잡과 따로 돈다 — 단위 시험·빌드 결과가 e2e를 기다리지 않고 먼저 나오고,
+  # e2e가 깨지면 이 잡들이 PR 체크 목록에서 따로 빨개진다.
+  # 프로젝트마다 잡 하나(chromium · webkit · Mobile Safari). firefox · Mobile Chrome은 아직 넣지 않았다.
+  e2e:
+    name: e2e (${{ matrix.project }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - project: chromium
+            browser: chromium
+          - project: webkit
+            browser: webkit
+          - project: Mobile Safari
+            browser: webkit
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps ${{ matrix.browser }}
+
+      # e2e의 「대체 글꼴」 상태(웹 글꼴을 막아 system-ui로 그림)는 러너의 글꼴을 쓴다. 러너 기본은 라틴 DejaVu Sans, 한글 WenQuanYi Zen Hei(playwright가 까는 중국어권 글꼴)라
+      # 내비 폭이 335(macOS 309.9)로 실제 좁은 화면 기기와 멀다. 안드로이드 기본 조합 — 라틴 Roboto, 한글 Noto Sans CJK KR — 으로 맞춘다(같은 시험에서 내비 312.2).
+      # webkit · Mobile Safari 잡도 리눅스 글꼴을 쓰므로 iOS 글꼴(SF · Apple SD Gothic Neo) 폭은 여기서 재지 못한다 — 그 폭은 로컬(macOS) 실행과 실기기 몫이다.
+      - name: Use Android-like system fonts (Roboto + Noto Sans CJK KR)
+        run: |
+          sudo apt-get install -y fonts-roboto fonts-noto-cjk
+          mkdir -p ~/.config/fontconfig
+          cat > ~/.config/fontconfig/fonts.conf <<'XML'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "fonts.dtd">
+          <fontconfig>
+            <alias binding="same"><family>system-ui</family><prefer><family>Roboto</family></prefer></alias>
+            <alias binding="same"><family>sans-serif</family><prefer><family>Roboto</family></prefer></alias>
+            <alias binding="same"><family>sans</family><prefer><family>Roboto</family></prefer></alias>
+            <match><test name="lang" compare="contains"><string>ko</string></test><edit name="family" mode="prepend" binding="strong"><string>Noto Sans CJK KR</string></edit></match>
+          </fontconfig>
+          XML
+          fc-cache -f
+          # 글꼴 설정이 안 먹으면 여기서 실패한다 — 안 그러면 이 단계는 초록인 채 한참 뒤 nav-fold의 대체 글꼴 시험이 rows 2로 빨개져 원인이 멀리 보인다.
+          system_ui=$(fc-match -f '%{family}' system-ui)
+          korean=$(fc-match -f '%{family}' 'sans:lang=ko')
+          echo "system-ui -> $system_ui"
+          echo "sans:lang=ko -> $korean"
+          case "$system_ui" in Roboto*) ;; *) echo "::error title=러너 글꼴::system-ui가 Roboto로 풀리지 않는다($system_ui) — 대체 글꼴 시험이 러너 기본 글꼴로 돈다"; exit 1 ;; esac
+          case "$korean" in *"Noto Sans CJK KR"*) ;; *) echo "::error title=러너 글꼴::한글이 Noto Sans CJK KR로 풀리지 않는다($korean) — 대체 글꼴 시험이 러너 기본 글꼴로 돈다"; exit 1 ;; esac
+
+      # CI 환경에서는 playwright.config가 재시도 2 · 워커 1 · only 금지로 돈다.
+      # 리포터: list는 실패 시험의 단언 메시지를 로그에, html은 아래 산출물에, json은 요약 단계가 읽는다.
+      - name: Run e2e (dev server)
+        run: npx playwright test --project="${{ matrix.project }}" --reporter=list,html,json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: ${{ runner.temp }}/e2e-report.json
+
+      - name: Summarize e2e result
+        if: ${{ !cancelled() }}
+        run: node scripts/e2e-summary.mjs "$RUNNER_TEMP/e2e-report.json" "e2e (${{ matrix.project }})"
+
+      - name: Upload Playwright report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-report-${{ matrix.browser }}-${{ strategy.job-index }}
+          path: playwright-report/
+          retention-days: 7
+          if-no-files-found: ignore
+
+  # 운영 빌드에서만 뜻이 있는 e2e(E2E_STATIC을 적은 시험) — 빌드 → 정적 서버 → chromium 시험.
+  # 건너뜀이 하나라도 있으면 스크립트가 실패로 친다.
+  e2e-static:
+    name: e2e (production build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Install Playwright browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Run e2e (production build)
+        run: npm run test:e2e:static
