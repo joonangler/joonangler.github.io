@@ -32,8 +32,11 @@ export function summarize(report, title = 'e2e') {
   return { ok: true, line, flaky }
 }
 
-function main() {
-  const [file, title] = process.argv.slice(2)
+/**
+ * 보고서 파일을 읽어 로그(log)와 실행 요약 파일(summaryFile)에 낸다 — 재시도 끝에 통과한 시험 하나마다 경고 주석 한 줄과 요약 항목 하나.
+ * 판정하지 않는다: 실패는 playwright 단계의 종료 코드가 잡고, 여기서는 보고서를 못 읽어도 그 사실만 적는다. 시험이 이 출력을 직접 확인한다.
+ */
+export function run(file, title, { log = console.log, summaryFile = process.env.GITHUB_STEP_SUMMARY } = {}) {
   let report
   try {
     report = JSON.parse(fs.readFileSync(file, 'utf8'))
@@ -41,13 +44,19 @@ function main() {
     report = undefined
   }
   const { line, flaky } = summarize(report, title)
-  console.log(line)
+  log(line)
   const lines = [`### ${line}`]
   for (const t of flaky) {
-    console.log(`::warning title=재시도 끝에 통과::${t.project} · ${t.file} · ${t.title}`)
+    log(`::warning title=재시도 끝에 통과::${t.project} · ${t.file} · ${t.title}`)
     lines.push(`- 재시도 끝에 통과: \`${t.project}\` ${t.file} — ${t.title}`)
   }
-  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, lines.join('\n') + '\n\n')
+  if (summaryFile) fs.appendFileSync(summaryFile, lines.join('\n') + '\n\n')
+  return { line, flaky }
+}
+
+function main() {
+  const [file, title] = process.argv.slice(2)
+  run(file, title)
 }
 
 if (process.argv[1] && fileURLToPath(import.meta.url) === path.resolve(process.argv[1])) main()
